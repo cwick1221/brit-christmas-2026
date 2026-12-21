@@ -381,7 +381,8 @@ time.mono {
   font-family: var(--font-body);
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
+  word-spacing: 0.055em;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -533,6 +534,8 @@ time.mono {
   min-height: var(--touch);
   padding: 0 var(--sp-4);
   font-size: var(--fs-xs);
+  letter-spacing: 0.012em;
+  word-spacing: 0.06em;
 }
 
 .btn--lg {
@@ -549,6 +552,7 @@ time.mono {
 .btn--caps {
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
+  word-spacing: 0.04em;
   font-size: var(--fs-xs);
 }
 

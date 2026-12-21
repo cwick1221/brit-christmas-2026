@@ -86,9 +86,11 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
       />
       <div className="unseal__vignette" aria-hidden="true" />
 
-      <button type="button" className="btn btn--outline-light btn--sm unseal__skip" onClick={skip}>
-        Skip to destinations
-      </button>
+      {!showLetter && (
+        <button type="button" className="btn btn--outline-light btn--sm unseal__skip" onClick={skip}>
+          Skip to destinations
+        </button>
+      )}
 
       <div className="unseal__stage">
         {!showLetter && (

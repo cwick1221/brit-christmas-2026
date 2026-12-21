@@ -88,27 +88,48 @@ function drawCoverImage(
   ctx.drawImage(img, dx, dy, dw, dh);
 }
 
-function drawScrim(ctx: CanvasRenderingContext2D, tint: string, bottomStrength = 0.78) {
-  const g = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
-  g.addColorStop(0, 'rgba(10, 14, 12, 0.36)');
-  g.addColorStop(0.45, 'rgba(10, 14, 12, 0.22)');
-  g.addColorStop(1, `rgba(${tint}, ${bottomStrength})`);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+function drawScrim(ctx: CanvasRenderingContext2D, tint: string) {
+  // Subtle top vignette so bright skies/ceilings frame cleanly
+  const top = ctx.createLinearGradient(0, 0, 0, LOGICAL_H * 0.4);
+  top.addColorStop(0, 'rgba(11, 15, 13, 0.36)');
+  top.addColorStop(1, 'rgba(11, 15, 13, 0)');
+  ctx.fillStyle = top;
+  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H * 0.4);
 
-  // Soft edge vignette
+  // Rich multi-stop bottom cinema scrim so text pops over bright photography
+  const g = ctx.createLinearGradient(0, LOGICAL_H * 0.28, 0, LOGICAL_H);
+  g.addColorStop(0, 'rgba(11, 15, 13, 0)');
+  g.addColorStop(0.36, 'rgba(11, 15, 13, 0.52)');
+  g.addColorStop(0.72, `rgba(${tint}, 0.88)`);
+  g.addColorStop(1, `rgba(${tint}, 0.95)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, LOGICAL_H * 0.28, LOGICAL_W, LOGICAL_H * 0.72);
+
+  // Soft radial edge vignette
   const v = ctx.createRadialGradient(
     LOGICAL_W / 2,
     LOGICAL_H / 2,
-    LOGICAL_H * 0.35,
+    LOGICAL_H * 0.34,
     LOGICAL_W / 2,
     LOGICAL_H / 2,
-    LOGICAL_W * 0.65,
+    LOGICAL_W * 0.66,
   );
-  v.addColorStop(0, 'rgba(0,0,0,0)');
-  v.addColorStop(1, 'rgba(6, 10, 8, 0.48)');
+  v.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  v.addColorStop(1, 'rgba(6, 10, 8, 0.52)');
   ctx.fillStyle = v;
   ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+}
+
+function applyTextShadow(ctx: CanvasRenderingContext2D) {
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 2;
+}
+
+function setTracking(ctx: CanvasRenderingContext2D, px: string) {
+  const tracked = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+  if ('letterSpacing' in tracked) tracked.letterSpacing = px;
 }
 
 function drawHairlineFrame(ctx: CanvasRenderingContext2D, pad = 28, alpha = 0.45) {
@@ -290,11 +311,11 @@ export function TripFilmPlayer({
     (ctx: CanvasRenderingContext2D, sceneIndex: number, p: number, alpha: number) => {
       if (alpha <= 0.004) return;
       const isLondon = city.id === 'london';
-      const darkTint = isLondon ? '16, 30, 24' : '32, 22, 17';
+      const darkTint = isLondon ? '11, 15, 13' : '22, 16, 13';
       const matteBg = isLondon ? '#172C24' : '#261C16';
-      const brass = '#D6B878';
+      const brass = '#DFC487';
       const cream = '#FBF7F0';
-      const mutedCream = 'rgba(251, 247, 240, 0.78)';
+      const mutedCream = 'rgba(251, 247, 240, 0.88)';
       const getImg = (src: string) => imagesRef.current.get(src) ?? null;
       const ep = easeInOut(p);
       const textIn = easeOutCubic(clamp(p / 0.24, 0, 1));
@@ -306,51 +327,62 @@ export function TripFilmPlayer({
       if (sceneIndex === 0) {
         // 1. Opening Title
         drawCoverImage(ctx, getImg(imageUrls.hero), 1.04 + ep * 0.08, -0.2 + ep * 0.4, 0, matteBg);
-        drawScrim(ctx, darkTint, 0.8);
+        drawScrim(ctx, darkTint);
+        // Extra center-band softening so giant title reads clearly over sunlit facades
+        ctx.fillStyle = 'rgba(11, 15, 13, 0.28)';
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
         drawHairlineFrame(ctx, 28, 0.5);
 
         ctx.save();
         ctx.globalAlpha *= textIn;
         ctx.textAlign = 'center';
+        applyTextShadow(ctx);
 
+        setTracking(ctx, '2px');
         ctx.fillStyle = brass;
-        ctx.font = '600 15px "JetBrains Mono", monospace';
-        ctx.fillText('BRITTANY · MAL · JENNA  ·  30 HOURS', LOGICAL_W / 2, 275 + rise);
+        ctx.font = '700 19px "JetBrains Mono", monospace';
+        ctx.fillText('BRITTANY · MAL · JENNA  ·  30 HOURS', LOGICAL_W / 2, 256 + rise);
 
+        setTracking(ctx, '0px');
         ctx.fillStyle = cream;
-        ctx.font = 'italic 300 124px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText(city.name, LOGICAL_W / 2, 396 + rise);
+        ctx.font = 'italic 300 132px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(city.name, LOGICAL_W / 2, 386 + rise);
 
-        // Decorative brass divider
-        ctx.strokeStyle = 'rgba(214, 184, 120, 0.7)';
-        ctx.lineWidth = 1;
+        // Decorative brass divider (no shadow)
+        ctx.save();
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(223, 196, 135, 0.78)';
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.moveTo(LOGICAL_W / 2 - 110, 434 + rise);
-        ctx.lineTo(LOGICAL_W / 2 + 110, 434 + rise);
+        ctx.moveTo(LOGICAL_W / 2 - 120, 428 + rise);
+        ctx.lineTo(LOGICAL_W / 2 + 120, 428 + rise);
         ctx.stroke();
+        ctx.restore();
 
         ctx.fillStyle = mutedCream;
-        ctx.font = '400 26px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText('Friday, March 12 – Saturday, March 13, 2027', LOGICAL_W / 2, 476 + rise);
+        ctx.font = '400 30px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Friday, March 12 – Saturday, March 13, 2027', LOGICAL_W / 2, 478 + rise);
         ctx.restore();
       } else if (sceneIndex === 1) {
         // 2. Leaving Amsterdam — animated dashed route arc
         drawCoverImage(ctx, getImg(imageUrls.transitImg), 1.06 + ep * 0.06, -0.35 + ep * 0.7, 0, matteBg);
-        drawScrim(ctx, darkTint, 0.84);
-        drawHairlineFrame(ctx, 28, 0.42);
+        drawScrim(ctx, darkTint);
+        ctx.fillStyle = 'rgba(11, 15, 13, 0.22)';
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        drawHairlineFrame(ctx, 28, 0.44);
 
         const destCode = isLondon ? 'LON' : 'PAR';
         const arcP = easeOutCubic(clamp((p - 0.06) / 0.65, 0, 1));
         const x0 = 260;
-        const y0 = 330;
+        const y0 = 310;
         const x2 = 1020;
-        const y2 = 330;
+        const y2 = 310;
         const cx = 640;
-        const cy = 175;
+        const cy = 155;
 
-        // Animated dashed quadratic curve
+        // Animated dashed quadratic curve (no text shadow)
         ctx.save();
-        ctx.strokeStyle = 'rgba(214, 184, 120, 0.35)';
+        ctx.strokeStyle = 'rgba(223, 196, 135, 0.42)';
         ctx.lineWidth = 2;
         ctx.setLineDash([8, 8]);
         ctx.beginPath();
@@ -360,7 +392,7 @@ export function TripFilmPlayer({
 
         // Drawn luminous arc up to arcP
         ctx.strokeStyle = brass;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.75;
         ctx.setLineDash([]);
         ctx.beginPath();
         const steps = 40;
@@ -379,7 +411,7 @@ export function TripFilmPlayer({
         const my = (1 - arcP) * (1 - arcP) * y0 + 2 * (1 - arcP) * arcP * cy + arcP * arcP * y2;
         ctx.fillStyle = cream;
         ctx.beginPath();
-        ctx.arc(mx, my, 6, 0, Math.PI * 2);
+        ctx.arc(mx, my, 6.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = brass;
         ctx.lineWidth = 3;
@@ -388,40 +420,45 @@ export function TripFilmPlayer({
         // Endpoints
         ctx.fillStyle = brass;
         ctx.beginPath();
-        ctx.arc(x0, y0, 5, 0, Math.PI * 2);
-        ctx.arc(x2, y2, 5, 0, Math.PI * 2);
+        ctx.arc(x0, y0, 5.5, 0, Math.PI * 2);
+        ctx.arc(x2, y2, 5.5, 0, Math.PI * 2);
         ctx.fill();
 
+        applyTextShadow(ctx);
         ctx.textAlign = 'center';
         ctx.fillStyle = cream;
-        ctx.font = '500 54px "JetBrains Mono", monospace';
-        ctx.fillText('AMS', x0, y0 + 62);
-        ctx.fillText(destCode, x2, y2 + 62);
+        ctx.font = '600 58px "JetBrains Mono", monospace';
+        ctx.fillText('AMS', x0, y0 + 66);
+        ctx.fillText(destCode, x2, y2 + 66);
 
         ctx.fillStyle = mutedCream;
-        ctx.font = 'italic 24px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText('Amsterdam', x0, y0 + 92);
-        ctx.fillText(city.name, x2, y2 + 92);
+        ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Amsterdam', x0, y0 + 102);
+        ctx.fillText(city.name, x2, y2 + 102);
         ctx.restore();
 
         // Bottom caption
         ctx.save();
         ctx.globalAlpha *= textIn;
         ctx.textAlign = 'center';
-        ctx.fillStyle = brass;
-        ctx.font = '600 14px "JetBrains Mono", monospace';
-        ctx.fillText('02 · LEAVING AMSTERDAM', LOGICAL_W / 2, 540 + rise);
+        applyTextShadow(ctx);
 
+        setTracking(ctx, '2px');
+        ctx.fillStyle = brass;
+        ctx.font = '700 18px "JetBrains Mono", monospace';
+        ctx.fillText('02 · LEAVING AMSTERDAM', LOGICAL_W / 2, 514 + rise);
+
+        setTracking(ctx, '0px');
         ctx.fillStyle = cream;
-        ctx.font = '400 44px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText(transit ? transit.title : `Direct to ${city.name}`, LOGICAL_W / 2, 592 + rise);
+        ctx.font = '400 56px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(transit ? transit.title : `Direct to ${city.name}`, LOGICAL_W / 2, 574 + rise);
 
         ctx.fillStyle = mutedCream;
-        ctx.font = '400 16px "JetBrains Mono", monospace';
+        ctx.font = '500 20px "JetBrains Mono", monospace';
         const routeLine = transit
           ? `FRI ${transit.outboundDepart} → ${transit.outboundArrive}   ·   SAT ${transit.returnDepart} → ${transit.returnArrive}`
           : 'FRIDAY MORNING DEPARTURE · SATURDAY AFTERNOON RETURN';
-        ctx.fillText(routeLine, LOGICAL_W / 2, 632 + rise);
+        ctx.fillText(routeLine, LOGICAL_W / 2, 624 + rise);
         ctx.restore();
       } else if (sceneIndex === 2) {
         // 3. The Suite — dissolve between hotel gallery[0] & gallery[1]
@@ -433,75 +470,98 @@ export function TripFilmPlayer({
           drawCoverImage(ctx, getImg(imageUrls.hotel2), 1.08 - ep * 0.05, 0.25 - ep * 0.4, 0, matteBg);
           ctx.restore();
         }
-        drawScrim(ctx, darkTint, 0.85);
-        drawHairlineFrame(ctx, 28, 0.42);
+        drawScrim(ctx, darkTint);
+        drawHairlineFrame(ctx, 28, 0.44);
 
         ctx.save();
         ctx.globalAlpha *= textIn;
         ctx.textAlign = 'left';
+        applyTextShadow(ctx);
+
+        setTracking(ctx, '2px');
         ctx.fillStyle = brass;
-        ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.font = '700 18px "JetBrains Mono", monospace';
         ctx.fillText(
           `03 · THE SUITE · ${(hotel?.neighborhood ?? city.name).toUpperCase()}`,
-          82,
-          505 + rise,
+          78,
+          444 + rise,
         );
 
+        setTracking(ctx, '0px');
         ctx.fillStyle = cream;
-        ctx.font = '400 66px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText(hotel ? hotel.name : `Your ${city.name} Boutique Suite`, 82, 574 + rise);
+        ctx.font = '400 62px "Cormorant Garamond", Georgia, serif';
+        const suiteNextY = wrapText(
+          ctx,
+          hotel ? hotel.name : `Your ${city.name} Boutique Suite`,
+          78,
+          512 + rise,
+          1120,
+          62,
+          2,
+        );
 
         ctx.fillStyle = mutedCream;
-        ctx.font = 'italic 26px "Cormorant Garamond", Georgia, serif';
+        ctx.font = 'italic 29px "Cormorant Garamond", Georgia, serif';
         wrapText(
           ctx,
           hotel ? `${hotel.suiteConfigName} — ${hotel.bedSetup}` : 'A sunlit townhouse sanctuary for three',
-          82,
-          622 + rise,
-          1100,
-          34,
-          1,
+          78,
+          Math.max(suiteNextY + 6, 580 + rise),
+          1120,
+          36,
+          2,
         );
         ctx.restore();
       } else if (sceneIndex === 3) {
         // 4. Friday Night Table
         drawCoverImage(ctx, getImg(imageUrls.dinner1), 1.04 + ep * 0.08, 0.2 - ep * 0.4, -0.1 + ep * 0.2, matteBg);
-        drawScrim(ctx, darkTint, 0.86);
-        drawHairlineFrame(ctx, 28, 0.42);
+        drawScrim(ctx, darkTint);
+        drawHairlineFrame(ctx, 28, 0.44);
 
         ctx.save();
         ctx.globalAlpha *= textIn;
         ctx.textAlign = 'left';
+        applyTextShadow(ctx);
 
         const seatLabel = dinner
           ? seatingTime ?? dinner.seatingTimes[1] ?? dinner.seatingTimes[0] ?? '20:15'
           : '20:15';
+        setTracking(ctx, '2px');
         ctx.fillStyle = brass;
-        ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.font = '700 18px "JetBrains Mono", monospace';
         const kicker = dinner?.isBrittanyPick
           ? `04 · FRIDAY NIGHT TABLE · ${seatLabel} · ★ BRITTANY’S PICK`
           : `04 · FRIDAY NIGHT TABLE · ${seatLabel}`;
-        ctx.fillText(kicker, 82, 488 + rise);
+        ctx.fillText(kicker, 78, 444 + rise);
 
+        setTracking(ctx, '0px');
         ctx.fillStyle = cream;
-        ctx.font = '400 68px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText(dinner ? dinner.name : `Friday Feast in ${city.name}`, 82, 558 + rise);
+        ctx.font = '400 64px "Cormorant Garamond", Georgia, serif';
+        const dinnerNextY = wrapText(
+          ctx,
+          dinner ? dinner.name : `Friday Feast in ${city.name}`,
+          78,
+          516 + rise,
+          1120,
+          64,
+          1,
+        );
 
         const dishes = dinner?.signatureDishes.slice(0, 2).map((d) => d.name).join('  ·  ');
         ctx.fillStyle = mutedCream;
-        ctx.font = 'italic 26px "Cormorant Garamond", Georgia, serif';
+        ctx.font = 'italic 29px "Cormorant Garamond", Georgia, serif';
         wrapText(
           ctx,
           dishes ? `On the table: ${dishes}` : 'Candlelight, clinking glasses & zero bedtime clocks',
-          82,
-          608 + rise,
-          1100,
-          34,
+          78,
+          Math.max(dinnerNextY + 6, 584 + rise),
+          1120,
+          36,
           2,
         );
         ctx.restore();
       } else if (sceneIndex === 4) {
-        // 5. Relaxed Moments & Boutique Shopping
+        // 5. Relaxed Moments & Boutique Shopping (or Wide-Open Skip Mode)
         const hasTwo = experiences.length >= 2;
         const swap = hasTwo ? easeInOut(clamp((p - 0.36) / 0.3, 0, 1)) : 0;
         drawCoverImage(ctx, getImg(imageUrls.exp1), 1.04 + ep * 0.07, -0.2 + ep * 0.4, 0, matteBg);
@@ -511,25 +571,29 @@ export function TripFilmPlayer({
           drawCoverImage(ctx, getImg(imageUrls.exp2), 1.07 - ep * 0.04, 0.2 - ep * 0.4, 0, matteBg);
           ctx.restore();
         }
-        drawScrim(ctx, darkTint, 0.86);
-        drawHairlineFrame(ctx, 28, 0.42);
+        drawScrim(ctx, darkTint);
+        drawHairlineFrame(ctx, 28, 0.44);
 
         ctx.save();
         ctx.globalAlpha *= textIn;
         ctx.textAlign = 'left';
+        applyTextShadow(ctx);
+
         const isWideOpen = skipActivities || experiences.length === 0;
         const streets = city.shoppingStreets.slice(0, 2).join('  ·  ');
 
+        setTracking(ctx, '2px');
         ctx.fillStyle = brass;
-        ctx.font = '600 16px "JetBrains Mono", monospace';
+        ctx.font = '700 18px "JetBrains Mono", monospace';
         ctx.fillText(
           isWideOpen
             ? '05 · NO SCHEDULE · ALL YOURS'
             : '05 · RELAXED MOMENTS & BOUTIQUE WANDERING',
-          82,
-          456 + rise,
+          78,
+          422 + rise,
         );
 
+        setTracking(ctx, '0px');
         const headline = isWideOpen
           ? 'Travel, Hotel, Dinner — Wide Open'
           : experiences.length === 1
@@ -539,20 +603,20 @@ export function TripFilmPlayer({
               : experiences[1].name;
 
         ctx.fillStyle = cream;
-        ctx.font = '400 48px "Cormorant Garamond", Georgia, serif';
-        const nextY = wrapText(ctx, headline, 82, 514 + rise, 1110, 54, 2);
+        ctx.font = '400 54px "Cormorant Garamond", Georgia, serif';
+        const nextY = wrapText(ctx, headline, 78, 488 + rise, 1120, 58, 2);
 
         ctx.fillStyle = mutedCream;
-        ctx.font = 'italic 26px "Cormorant Garamond", Georgia, serif';
+        ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
         wrapText(
           ctx,
           isWideOpen
             ? `Zero plans — just coffee and boutiques along ${streets}`
             : `Plus open hours along ${streets}`,
-          82,
-          Math.max(nextY + 10, 598 + rise),
-          1110,
-          34,
+          78,
+          Math.max(nextY + 8, 566 + rise),
+          1120,
+          35,
           2,
         );
         ctx.restore();
@@ -570,7 +634,7 @@ export function TripFilmPlayer({
           LOGICAL_H * 0.42,
           520,
         );
-        glow.addColorStop(0, 'rgba(214, 184, 120, 0.14)');
+        glow.addColorStop(0, 'rgba(223, 196, 135, 0.15)');
         glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
@@ -581,9 +645,9 @@ export function TripFilmPlayer({
         ctx.save();
         ctx.globalAlpha *= textIn;
 
-        // Crimson wax seal medallion
+        // Crimson wax seal medallion (clean vector, no text shadow bleed)
         const sx = LOGICAL_W / 2;
-        const sy = 204 + rise * 0.6;
+        const sy = 192 + rise * 0.55;
         const sealGrad = ctx.createRadialGradient(sx - 14, sy - 16, 6, sx, sy, 54);
         sealGrad.addColorStop(0, '#A2353C');
         sealGrad.addColorStop(0.55, '#7C2329');
@@ -593,7 +657,7 @@ export function TripFilmPlayer({
         ctx.arc(sx, sy, 52, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(255, 196, 188, 0.26)';
+        ctx.strokeStyle = 'rgba(255, 196, 188, 0.28)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(sx, sy, 41, 0, Math.PI * 2);
@@ -606,25 +670,29 @@ export function TripFilmPlayer({
         ctx.fillText('B', sx, sy + 2);
         ctx.textBaseline = 'alphabetic';
 
+        applyTextShadow(ctx);
+
+        setTracking(ctx, '2px');
         ctx.fillStyle = brass;
-        ctx.font = '600 16px "JetBrains Mono", monospace';
+        ctx.font = '700 19px "JetBrains Mono", monospace';
         ctx.fillText(
           `CHRISTMAS 2026  ·  AMSTERDAM → ${city.name.toUpperCase()}`,
           LOGICAL_W / 2,
-          314 + rise,
+          306 + rise,
         );
 
+        setTracking(ctx, '0px');
         ctx.fillStyle = cream;
-        ctx.font = 'italic 300 72px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText('Thirty hours off duty.', LOGICAL_W / 2, 408 + rise);
+        ctx.font = 'italic 300 76px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Thirty hours off duty.', LOGICAL_W / 2, 404 + rise);
 
         ctx.fillStyle = mutedCream;
-        ctx.font = '400 30px "Cormorant Garamond", Georgia, serif';
+        ctx.font = '400 31px "Cormorant Garamond", Georgia, serif';
         ctx.fillText('Brittany, Mal & Jenna  ·  March 12–13, 2027', LOGICAL_W / 2, 468 + rise);
 
         ctx.fillStyle = brass;
-        ctx.font = 'italic 400 34px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText('The boys are covered. Enjoy the quiet. — Christian', LOGICAL_W / 2, 560 + rise);
+        ctx.font = 'italic 400 36px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('The boys are covered. Enjoy the quiet. — Christian', LOGICAL_W / 2, 562 + rise);
         ctx.restore();
       }
 

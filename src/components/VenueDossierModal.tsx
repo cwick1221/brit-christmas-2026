@@ -527,11 +527,12 @@ export function VenueDossierModal({
               type="button"
               className={`btn ${isSelected ? 'btn--seal' : 'btn--primary'}`}
               aria-pressed={isSelected}
+              aria-label={isSelected ? 'Chosen — tap to remove from your trip' : undefined}
               onClick={onToggleSelect}
             >
               {isSelected ? (
                 <>
-                  <Check aria-hidden="true" /> Chosen — tap to remove
+                  <Check aria-hidden="true" /> Chosen · Remove
                 </>
               ) : (
                 `Choose this ${nameNoun}`

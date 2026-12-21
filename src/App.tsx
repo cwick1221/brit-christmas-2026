@@ -300,6 +300,8 @@ function MomentsChapter({
             </span>
           </button>
 
+          <p className="moments-divider">Or pick 1–2 optional stops</p>
+
           <div
             className={`grid grid--2 moments-grid${
               draft.skipActivities ? ' moments-grid--skipped' : ''

@@ -257,7 +257,8 @@ function LondonCartography() {
         <text x="515" y="392">SOHO</text>
         <text x="678" y="192">CLERKENWELL</text>
         <text x="842" y="196">SHOREDITCH</text>
-        <text x="372" y="518">PIMLICO</text>
+        <text x="280" y="488">SOUTH KENSINGTON</text>
+        <text x="418" y="518">PIMLICO</text>
         <text x="720" y="534">SOUTH BANK</text>
       </g>
     </g>
@@ -500,23 +501,23 @@ export const CityMap: React.FC<CityMapProps> = ({
   const routeArcs = useMemo(() => {
     const selectedHotel = selectedPins.find((p) => p.kind === 'hotel');
     const selectedDinner = selectedPins.find((p) => p.kind === 'dinner');
-    const friPm = selectedPins.find(
+    const friPm = selectedPins.filter(
       (p) => p.kind === 'experience' && p.slot === 'friday-afternoon'
     );
-    const friNight = selectedPins.find(
-      (p) => p.kind === 'experience' && p.slot === 'friday-nightcap'
+    const flexExp = selectedPins.filter(
+      (p) => p.kind === 'experience' && p.slot === 'flexible'
     );
-    const satAm = selectedPins.find(
+    const satAm = selectedPins.filter(
       (p) => p.kind === 'experience' && p.slot === 'saturday-morning'
     );
 
     const orderedStops = [
-      selectedHotel,
-      friPm,
-      selectedDinner,
-      friNight,
-      satAm,
-    ].filter((stop): stop is NormalizedPin => Boolean(stop));
+      ...(selectedHotel ? [selectedHotel] : []),
+      ...friPm,
+      ...flexExp,
+      ...(selectedDinner ? [selectedDinner] : []),
+      ...satAm,
+    ];
 
     if (orderedStops.length < 2) return [];
 

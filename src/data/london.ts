@@ -9,8 +9,9 @@ export const LONDON_DATA: CityData = {
   editorialKicker: 'Edition No. 01 · The London Dossier',
   heroHeadline: 'Soho candlelight, Georgian squares & an extra hour on the clock',
   heroSummary:
-    'Thirty hours of Sri Lankan hoppers, silver-trolley martinis, Kit Kemp drawing rooms, and Saturday pastry walks in Notting Hill — while Amsterdam stays blissfully in Dad’s hands.',
-  weatherMarch: 'Mid-March: 7–13°C · Crisp skies, early daffodils in the garden squares, pack a trench and a silk scarf.',
+    'Thirty unhurried hours of Sri Lankan hoppers, silver-trolley martinis, Kit Kemp drawing rooms, Liberty London browsing, and Saturday mornings in Notting Hill — while Amsterdam stays happily in Christian’s hands.',
+  weatherMarch:
+    'Mid-March: 7–13°C · Crisp skies, early daffodils in the garden squares, pack a trench and a silk scarf.',
   heroVideo: '/videos/london-reel.mp4',
   heroPoster: '/images/london/hero-soho.jpg',
   galleryStills: [
@@ -45,17 +46,16 @@ export const LONDON_DATA: CityData = {
       returnArrive: '20:11 CET',
       duration: '4h 17m direct',
       estimatedPricePP: 215,
-      priceRangeLabel: '$180–$245 pp RT',
       arrivalAdvantage:
         'Step off under the Victorian ironwork of St Pancras right into central London — 10 minutes by black cab to Holborn or Marylebone, zero airport security liquids fuss.',
       earlyFridayLunch: false,
       highlights: [
         'Unbroken four hours of coffee, gossip, and zero interruptions from Oliver, Luca & Finn',
-        'Two full bags each with no liquid limits for Liberty or Redchurch Street finds',
-        'Direct rail into Zone 1 — straight to hotel bag drop and Friday afternoon plans',
+        'Two full bags each with no liquid limits for Liberty London or Marylebone finds',
+        'Direct rail into Zone 1 — straight to hotel bag drop and Friday afternoon wandering',
       ],
       conciergeNote:
-        'Book four seats around a table in Standard Premier or Coach 8–10 so Brittany, Mal & Jenna have a private salon on rails. Arrive at Centraal 45 minutes prior for UK passport control — grab cardamom buns beforehand.',
+        'Book seats around a table in Coach 8–10 so Brittany, Mal & Jenna have a private salon on rails. Arrive at Centraal 45 minutes prior for UK passport control — grab cardamom buns beforehand.',
       image: {
         src: '/images/london/transit-eurostar.jpg',
         alt: 'High-speed Eurostar window table with morning espresso and magazines',
@@ -76,17 +76,16 @@ export const LONDON_DATA: CityData = {
       returnArrive: '18:25 CET',
       duration: '1h 10m direct',
       estimatedPricePP: 190,
-      priceRangeLabel: '$155–$220 pp RT',
       arrivalAdvantage:
-        'Thanks to the one-hour GMT shift, you touch down at 10:25 AM local time — bags dropped by 11:30 AM with a full extra Friday lunch in Soho or Marylebone.',
+        'Thanks to the one-hour GMT shift, you touch down at 10:25 AM local time — bags dropped by 11:30 AM with a full extra Friday lunch and bonus boutique browsing in Soho or Marylebone.',
       earlyFridayLunch: true,
       highlights: [
         'Touch down at 10:25 GMT — ten minutes after you left Amsterdam on the clock',
         'London City’s tiny terminal clears immigration in under 12 minutes; Elizabeth line / DLR straight West',
-        'Home in Amsterdam by 19:00 Saturday — just in time to admire Dad’s surviving kitchen',
+        'Home in Amsterdam by 19:00 Saturday — just in time to admire Christian’s surviving kitchen',
       ],
       conciergeNote:
-        'London City is the secret weapon of the 30-hour trip. Pack carry-on only, sail through LCY, and claim a sunny Friday lunch table at Barrafina or Lina Stores before hotel check-in.',
+        'London City is the secret weapon of the 30-hour escape. Travel light, sail through LCY, and claim a sunny Friday lunch table at Barrafina or Lina Stores before hotel check-in.',
       image: {
         src: '/images/london/transit-flight.jpg',
         alt: 'Morning sunlight across an aircraft wing descending toward London',
@@ -104,7 +103,15 @@ export const LONDON_DATA: CityData = {
       suiteConfigName: 'Connecting Deluxe King/Twin + Classic Single',
       bedSetup: '3 proper beds across 2 connecting townhouse rooms (no rollaway compromises)',
       estimatedTotalUSD: 665,
-      priceRangeLabel: '$640–$690 total / night',
+      rating: 4.5,
+      reviewCount: '189 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Stepping inside feels like visiting the chicest friend in Marylebone — vibrant Kit Kemp fabrics, private garden views, and staff who remember your morning coffee.',
+        source: 'Google & Firmdale Guest Consensus',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Dorset+Square+Hotel+39-40+Dorset+Square+London',
       tagline: 'Botanical fabrics, a private Regency garden square, and cricket-heritage charm.',
       description:
         'Tim and Kit Kemp’s original 1985 townhouse hotel overlooks the leafy private square where Thomas Lord founded his very first cricket ground. Inside, every room sings with hand-embroidered headboards, bold textiles, fireplaces, and that unmistakable Firmdale polish.',
@@ -141,19 +148,27 @@ export const LONDON_DATA: CityData = {
       suiteConfigName: 'Roomy Twin + Adjacent Cosy Double (Same-Floor Pair)',
       bedSetup: '2 plush twins + 1 king across adjacent rooms with shared getting-ready space',
       estimatedTotalUSD: 525,
-      priceRangeLabel: '$490–$560 total / night',
+      rating: 4.5,
+      reviewCount: '3,973 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Effortless Soho and Covent Garden walkability with the warmest fireside lobby in London — we started and ended every day over flat whites and negronis downstairs.',
+        source: 'Google Reviews Consensus',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=The+Hoxton+Holborn+199-206+High+Holborn+London',
       tagline: 'Fireside cognac sofas, Soho ten minutes on foot, and London’s liveliest lobby.',
       description:
         'Set on the nexus of Soho, Covent Garden, and Bloomsbury, The Hoxton nails effortless London hospitality: glowing brass lamps, velvet armchairs around a humming coffee-to-cocktail lobby, and Rondo La Cave pouring natural wines downstairs.',
       conciergeNote:
-        'At $525 for two rooms, this leaves generous room in the budget for extra bottles at dinner. Ask for high-floor courtyard-facing rooms so the late-night gossip is dead quiet.',
+        'Ask for high-floor courtyard-facing rooms so late-night catch-ups stay hush-quiet while you’re still an easy ten-minute walk from Soho dinners and Liberty shopping.',
       amenities: [
         'Rondo restaurant & Rondo La Cave natural wine bar',
         'Cheeky nail salon & morning espresso bar on-site',
         'Complimentary breakfast bags hung on your door',
         'Direct Elizabeth line link to London City & 10 min from St Pancras',
       ],
-      walkNote: '10 min walk to Hoppers Soho & West End theatres · 15 min stroll to Clerkenwell',
+      walkNote: '10 min walk to Hoppers Soho & Covent Garden · 15 min stroll to Clerkenwell',
       officialUrl: 'https://thehoxton.com/london/holborn/',
       mapPoint: { x: 585, y: 278, neighborhood: 'Holborn' },
       gallery: [
@@ -170,43 +185,6 @@ export const LONDON_DATA: CityData = {
       ],
     },
     {
-      id: 'artist-residence-london',
-      name: 'Artist Residence London',
-      brandVibe: '10-Room Bohemian Gem · Pimlico Secret',
-      neighborhood: 'Pimlico',
-      address: '52 Cambridge Street, London SW1V 4QQ',
-      suiteConfigName: 'The Grand Suite (King + Luxury Daybed Lounge)',
-      bedSetup: '1 super-king + bespoke full-size lounge sleeper + freestanding roll-top bath',
-      estimatedTotalUSD: 495,
-      priceRangeLabel: '$460–$540 total / night',
-      tagline: 'A ten-bedroom townhouse filled with pop art, velvet booths, and a cellar cocktail bar.',
-      description:
-        'Tucked on a serene cream-stucco street in Pimlico, this tiny 10-room gem feels like borrowing a wildly stylish art-collector friend’s London flat. Downstairs, the Cambridge Street Kitchen dishes up golden brunch stacks while the neon-lit Cellar bar mixes late-night pours.',
-      conciergeNote:
-        'If Brittany, Mal & Jenna want one big slumber-party suite where nobody gets exiled down the hall, the Grand Suite’s freestanding tub and living area make getting ready for dinner half the fun.',
-      amenities: [
-        'Only 10 individually art-curated bedrooms',
-        'Cambridge Street Kitchen & subterranean Cellar cocktail bar',
-        'Freestanding roll-top bathtub & organic Bramley toiletries',
-        'Leafy village-like Pimlico streets moments from Belgravia',
-      ],
-      walkNote: '12 min stroll to Belgravia & Elizabeth Street · 12 min cab to Soho & Mayfair',
-      officialUrl: 'https://www.artistresidence.co.uk/our-hotels/london/',
-      mapPoint: { x: 415, y: 505, neighborhood: 'Pimlico' },
-      gallery: [
-        {
-          src: '/images/london/hotel-artist-1.jpg',
-          alt: 'Eclectic bohemian hotel lounge bar with contemporary art and velvet banquettes',
-          caption: 'The Clubhouse lounge: contemporary prints, brass counter, and zero hotel stiffness.',
-        },
-        {
-          src: '/images/london/hotel-artist-2.jpg',
-          alt: 'Vibrant boutique suite with Persian rug, tall windows, and roll-top bath',
-          caption: 'Exposed brick, vintage rugs, and afternoon light spilling across the Grand Suite.',
-        },
-      ],
-    },
-    {
       id: 'zetter-marylebone',
       name: 'The Zetter Marylebone',
       brandVibe: 'Georgian Cocktail Townhouse · Moody Glamour',
@@ -215,12 +193,20 @@ export const LONDON_DATA: CityData = {
       suiteConfigName: 'Junior Suite + Adjacent Deluxe Townhouse Room',
       bedSetup: 'Four-poster king suite (with parlour space) + neighboring king room for 3',
       estimatedTotalUSD: 630,
-      priceRangeLabel: '$590–$670 total / night',
+      rating: 4.6,
+      reviewCount: '432 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Velvet parlour magic right off Portman Square — unforgettable house cocktails downstairs and steps from Chiltern Street boutiques and Mayfair.',
+        source: 'Google Reviews Consensus',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=The+Zetter+Marylebone+28-30+Seymour+Street+London',
       tagline: 'Velvet parlours, legendary botanical cocktails, and Mayfair across the avenue.',
       description:
         'Imagine a deliciously eccentric Georgian aunt who inherited an apothecary and a serious martini habit. Just off Portman Square, The Zetter’s candlelit Parlour is one of London’s most atmospheric cocktail salons, with 24 sumptuously draped bedrooms upstairs.',
       conciergeNote:
-        'You are a five-minute walk from Selfridges, Chiltern Street boutiques, and Mayfair’s Connaught Bar — ideal if your Friday evening revolves around martinis and polished glamour.',
+        'You are a five-minute walk from Selfridges, Chiltern Street independent boutiques, and Mayfair’s Connaught Bar — ideal if your weekend orbits shopping and polished glamour.',
       amenities: [
         'Award-winning Parlour cocktail lounge right downstairs',
         '24 theatrical Georgian townhouse rooms with four-poster beds',
@@ -246,7 +232,7 @@ export const LONDON_DATA: CityData = {
   ],
   dinners: [
     {
-      id: 'hoppers-soho',
+      id: 'hoppers',
       name: 'Hoppers (Soho)',
       cuisine: 'Sri Lankan & South Indian',
       neighborhood: 'Soho',
@@ -254,19 +240,30 @@ export const LONDON_DATA: CityData = {
       isBrittanyPick: true,
       vibeTag: "Brittany's Favorite · Frith Street Buzz",
       estimatedPP: 72,
+      rating: 4.6,
+      reviewCount: '4,444 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Lace-crisp egg hoppers, bone marrow varuval scooped with flaky roti, and the warmest candlelit Soho hum — easily the meal we talk about for months afterward.',
+        source: 'Google Reviews & Condé Nast Traveler',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Hoppers+Soho+49+Frith+Street+London',
       tagline: 'Lacy-edged egg hoppers, molten bone marrow varuval, and Soho’s warmest glow.',
       description:
         'The original Frith Street dining room that made London fall headlong in love with Sri Lankan toddy-shop cooking. Rattan pendants cast amber pools over dark timber booths while waiters parade towering bowls of crispy fermented rice hoppers, fragrant kari pots, and cold-spiced arrack cocktails.',
       conciergeNote:
-        'Order the Feast for Three — or go rogue with two egg hoppers each, the bone marrow varuval with extra flaky roti, black pork kari, and devilled paneer. Ronnie Scott’s Jazz Club is literally two doors down at 47 Frith Street.',
+        'Order the Feast for Three — or go rogue with two egg hoppers each, the bone marrow varuval with extra flaky roti, black pork kari, and devilled paneer. Pure, joyful Soho comfort.',
       signatureDishes: [
         {
           name: 'Egg Hopper & Trio of Sambols',
-          detail: 'Paper-thin crispy rice-and-coconut bowl cradling a runny yolk, pol sambol, seeni sambol & coriander chutney.',
+          detail:
+            'Paper-thin crispy rice-and-coconut bowl cradling a runny yolk, pol sambol, seeni sambol & coriander chutney.',
         },
         {
           name: 'Bone Marrow Varuval & Roti',
-          detail: 'Roasted spiced marrow glazed in dark South Indian masala, built for tearing and scooping with flaky roti.',
+          detail:
+            'Roasted spiced marrow glazed in dark South Indian masala, built for tearing and scooping with flaky roti.',
         },
         {
           name: 'Black Pork Kari',
@@ -277,10 +274,11 @@ export const LONDON_DATA: CityData = {
           detail: 'Wok-tossed sweet-heat chilli paneer alongside crisp spiced Sri Lankan short-eats.',
         },
       ],
-      aperitifPairing: 'Toddy Tapper or Ceylon Arrack Sour with burnt cinnamon and lime — right at the Frith Street bar.',
+      aperitifPairing:
+        'Toddy Tapper or Ceylon Arrack Sour with burnt cinnamon and lime — right at the Frith Street bar.',
       seatingTimes: ['19:00', '20:15', '21:15'],
       bookingTip:
-        'Frith Street reservations release 60 days out (set a January 11 reminder for March 12!). Counter seats also welcome early walk-ins.',
+        'Frith Street reservations release 60 days out (mark January 11 for March 12!). Counter seats also welcome early walk-ins.',
       officialUrl: 'https://www.hopperslondon.com/soho/',
       mapPoint: { x: 525, y: 310, neighborhood: 'Soho' },
       gallery: [
@@ -304,6 +302,15 @@ export const LONDON_DATA: CityData = {
       address: '24 Clerkenwell Green, London EC1R 0NA',
       vibeTag: 'Architectural Drama · Candlelit Courthouse',
       estimatedPP: 115,
+      rating: 4.2,
+      reviewCount: '844 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Possibly the single most breathtaking dining room in London — weathered pink plaster, roaring open hearth, and sharp Mediterranean plates that match the setting.',
+        source: 'Google Reviews & National Restaurant Awards',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Sessions+Arts+Club+24+Clerkenwell+Green+London',
       tagline: 'Dinner inside an 18th-century judges’ dining room with soaring arches and roaring fires.',
       description:
         'Take the discreet brass lift to the fourth floor of Old Sessions House and step into London’s most cinematic dining room: distressed pink-ochre plaster, towering arched windows, contemporary canvases, and a flickering open hearth. The cooking is confident, Mediterranean-tilted, and quietly brilliant.',
@@ -338,13 +345,22 @@ export const LONDON_DATA: CityData = {
       ],
     },
     {
-      id: 'mountain-soho',
+      id: 'mountain',
       name: 'Mountain',
-      cuisine: 'Wood-Fired Basque-Welsh',
+      cuisine: 'Wood-Fired Basque-Welsh (1 Michelin Star)',
       neighborhood: 'Soho',
       address: '16–18 Beak Street, Soho, London W1F 9RD',
       vibeTag: 'Michelin-Starred Fire · Electric Soho Energy',
       estimatedPP: 110,
+      rating: 4.4,
+      reviewCount: '1,607 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Oak smoke, sobrasada flatbread straight from the hearth, and the spider crab omelette of your dreams — high-energy Michelin cooking with zero stuffiness.',
+        source: 'Google Reviews & Michelin Guide',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Mountain+Restaurant+16-18+Beak+Street+Soho+London',
       tagline: 'Tomos Parry’s oak-ember temple on Beak Street — loud, smoky, and thrilling.',
       description:
         'From the chef behind Brat comes a two-story Soho powerhouse anchored by glowing wood-fired ovens and a sweeping counter where lobsters, spider crab, and Welsh lamb meet Welsh oak smoke. It has a Michelin star, zero starchiness, and one of the best low-intervention wine lists in W1.',
@@ -379,13 +395,22 @@ export const LONDON_DATA: CityData = {
       ],
     },
     {
-      id: 'devonshire-soho',
+      id: 'the-devonshire',
       name: 'The Devonshire',
       cuisine: 'Classic British Pub & Wood-Ember Grill',
       neighborhood: 'Soho',
       address: '17 Denman Street, Soho, London W1D 7HW',
       vibeTag: 'The Hottest Table in Soho · Iconic Upstairs Grill',
       estimatedPP: 88,
+      rating: 4.5,
+      reviewCount: '3,574 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Velvet pints in the buzzing pub below, then crisp white linen and ember-seared scallops upstairs — pure modern London magic.',
+        source: 'Google Reviews & Top 50 Gastropubs',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=The+Devonshire+17+Denman+Street+Soho+London',
       tagline: 'London’s best pint of Guinness downstairs; crisp tablecloths and ember-seared feasts upstairs.',
       description:
         'Oisín Rogers and Ashley Palmer-Watts revived this landmark corner pub off Piccadilly into a cultural phenomenon. Downstairs is mahogany-panelled magic with silky Guinness; climb the stairs to the intimate white-clothed grill room for hand-dived scallops, dry-aged beef, and sticky toffee perfection.',
@@ -405,7 +430,8 @@ export const LONDON_DATA: CityData = {
           detail: 'In-house butchered, dry-aged British beef charred over oak with golden, shatteringly crisp chips.',
         },
       ],
-      aperitifPairing: 'A velvet pint of Guinness downstairs (even non-beer drinkers convert) or a dry Champagne coupe.',
+      aperitifPairing:
+        'A velvet pint of Guinness downstairs (even non-beer drinkers convert) or a dry Champagne coupe.',
       seatingTimes: ['19:00', '20:00', '21:15'],
       bookingTip:
         'Upstairs grill tables open every Thursday at 10:30 GMT for three weeks ahead — set an alarm, they go in seconds.',
@@ -420,66 +446,84 @@ export const LONDON_DATA: CityData = {
       ],
     },
     {
-      id: 'dorian-notting-hill',
-      name: 'Dorian',
-      cuisine: 'Modern British Bistro (1 Michelin Star)',
-      neighborhood: 'Notting Hill',
-      address: '105–107 Talbot Road, Notting Hill, London W11 2AT',
-      vibeTag: 'Notting Hill Cool · Counter-Side Glamour',
-      estimatedPP: 125,
-      tagline: 'Self-described "bistro for locals" — with a Michelin star, marble counter, and Champagne energy.',
+      id: 'sabor',
+      name: 'Sabor',
+      cuisine: 'Spanish & Basque Tapas · El Asador (1 Michelin Star)',
+      neighborhood: 'Mayfair / Soho',
+      address: '35–37 Heddon Street, Mayfair, London W1B 4BR',
+      vibeTag: '1 Michelin Star · Heddon Street Gem',
+      estimatedPP: 112,
+      rating: 4.6,
+      reviewCount: '2,493 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Climb the spiral stairs to El Asador for copper-pan Galician octopus and crisp-skinned Castilian roasts — electric hospitality, bold Spanish wines, and total joy.',
+        source: 'Google Reviews & Michelin Guide',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Sabor+35-37+Heddon+Street+Mayfair+London',
+      tagline: 'Nieves Barragán’s joyful Michelin-starred Spanish house tucked down pedestrian Heddon Street.',
       description:
-        'Tucked on leafy Talbot Road, Dorian swaps formal fine-dining stiffness for marble counters, brass glow, and razor-sharp seasonal cooking sourced from the Notting Hill Fish Shop down the lane. It feels like a dinner party thrown by London’s sharpest neighborhood crowd.',
+        'Steps off Regent Street in quiet pedestrian Heddon Street, Sabor splits into two irresistible worlds: a vibrant ground-floor counter where chefs plate luminous tapas inches away, and upstairs El Asador — tiled, sunlit-warm, and scented with wood-oven Castilian roasts and Galician copper pans.',
       conciergeNote:
-        'Book three seats at the marble kitchen counter so you can chat with the chefs while sipping grower Champagne and sharing their legendary rösti bites.',
+        'Book upstairs at El Asador for the three of you so you have a guaranteed table overlooking the open pass, and order the Galician octopus, prawn croquetas, and a crisp bottle of Albariño.',
       signatureDishes: [
         {
-          name: 'Potato Rösti with Smoked Eel & Caviar',
-          detail: 'Golden, lacquered layers of crisp potato crowned with rich smoked eel and briny roe.',
+          name: 'Pulpo a la Gallega (Galician Copper-Pan Octopus)',
+          detail: 'Tender Atlantic octopus simmered in hammered copper pans from Galicia, finished with smoky pimentón and sea salt.',
         },
         {
-          name: 'Cornish Crab & Almond Tart',
-          detail: 'Delicate savoury tartlet balancing sweet white crab meat with toasted almond cream.',
+          name: 'Prawn Croquetas & Tortilla Gallega',
+          detail: 'Velvety, shatteringly crisp croquetas alongside a barely set, molten-centered Spanish tortilla.',
         },
         {
-          name: 'Dry-Aged Duck Breast over Wood Fire',
-          detail: 'Burnished skin, rosy center, served with seasonal brassicas and deep Madeira jus.',
+          name: 'Wood-Oven Segovian Roast & Piquillo Peppers',
+          detail: 'Slow-roasted in Sabor’s bespoke Castilian clay oven — crackling skin, rich jus, built to share.',
         },
       ],
-      aperitifPairing: 'Grower Blanc de Blancs Champagne by the glass — Dorian’s cellar punches well above its size.',
-      seatingTimes: ['19:00', '20:30', '21:15'],
+      aperitifPairing: 'Chilled Fino sherry on the rocks or a bright Spanish Gin Tonic with rosemary at the Heddon Street bar.',
+      seatingTimes: ['19:00', '20:15', '21:15'],
       bookingTip:
-        'Reservations open 60 days in advance on SevenRooms; specify kitchen counter or dining room when booking.',
-      officialUrl: 'https://www.dorianrestaurant.com/',
-      mapPoint: { x: 185, y: 285, neighborhood: 'Notting Hill' },
+        'El Asador and The Counter book online via SevenRooms on saborrestaurants.co.uk; Friday tables release one month in advance.',
+      officialUrl: 'https://www.saborrestaurants.co.uk/',
+      mapPoint: { x: 472, y: 342, neighborhood: 'Mayfair / Soho' },
       gallery: [
         {
-          src: '/images/london/dinner-dorian.jpg',
-          alt: 'Notting Hill bistro marble bar with plated tartlet and champagne flutes',
-          caption: 'Marble counter elegance, grower Champagne, and Michelin precision on Talbot Road.',
+          src: '/images/london/dinner-sabor.jpg',
+          alt: 'Warm Michelin-starred Spanish dining counter with copper pans, tapas plates, and wine glasses on Heddon Street',
+          caption: 'Copper pans, warm tiles, and Michelin-starred Galician and Basque cooking off Regent Street.',
         },
       ],
     },
   ],
   experiences: [
     {
-      id: 'london-afternoon-tea',
-      name: "Champagne Afternoon Tea at Claridge's (or Sketch)",
+      id: 'afternoon-tea',
+      name: "Champagne Afternoon Tea at Claridge's",
       slot: 'friday-afternoon',
       slotLabel: 'Friday Afternoon',
       neighborhood: 'Mayfair',
       address: '49 Brook Street, Mayfair, London W1K 4HR',
       duration: '2 hours',
       estimatedPP: 115,
-      tagline: 'Art Deco grandeur, warm raisin scones, and a first toast to 30 kid-free hours.',
+      rating: 4.7,
+      reviewCount: '4,302 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Live cello, endless warm scones with Marco Polo jelly, and Laurent-Perrier under the Art Deco glass sculpture — the gold standard of London rituals.',
+        source: 'Google Reviews Consensus',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Claridges+49+Brook+Street+Mayfair+London',
+      tagline: 'Art Deco grandeur, warm raisin scones, and a first toast to 30 unhurried hours.',
       description:
-        'Nothing marks the official border between "school run in Amsterdam" and "girls’ weekend in London" quite like hearing a Champagne cork pop beneath Claridge’s Art Deco chandeliers — or sinking into Sketch’s sun-drenched copper-and-gold Gallery around the corner on Conduit Street.',
+        'Nothing marks the official border between Amsterdam weekday routines and a proper London escape quite like hearing a Champagne cork pop beneath Claridge’s Art Deco chandeliers — surrounded by Mayfair’s finest boutiques on Mount Street and New Bond Street right outside the revolving doors.',
       conciergeNote:
-        'Book the 15:00 or 15:30 seating so even Eurostar arrivals have time to check in and freshen up. Remember: tea sandwiches and scones are endlessly replenished — pace yourselves for dinner!',
+        'Book the 15:00 or 15:30 seating so even Eurostar arrivals have time to drop bags and freshen up. Remember: tea sandwiches and scones are endlessly replenished — pace yourselves for Friday dinner!',
       highlights: [
         'Laurent-Perrier Champagne poured beneath Claridge’s Foyer glass sculpture',
         'Warm Devon scones with clotted cream and Marco Polo jelly',
-        'Optional playful swap: Sketch Gallery’s David Shrigley art walls on Conduit Street',
+        'Step straight outside to browse Mount Street and Mayfair’s independent boutiques',
       ],
       officialUrl: 'https://www.claridges.co.uk/restaurants-bars/afternoon-tea/',
       mapPoint: { x: 432, y: 332, neighborhood: 'Mayfair' },
@@ -492,113 +536,112 @@ export const LONDON_DATA: CityData = {
       ],
     },
     {
-      id: 'london-spa-redchurch',
-      name: 'Soholistic Spa & Redchurch Street Boutiques',
-      slot: 'friday-afternoon',
-      slotLabel: 'Friday Afternoon',
-      neighborhood: 'Shoreditch',
-      address: 'Redchurch Street & 1 Ebor Street, Shoreditch, London E2 7DP',
+      id: 'va-punk-to-pop',
+      name: 'Opening Day: V&A Punk to Pop (1972–85) & Brompton Cross',
+      slot: 'saturday-morning',
+      slotLabel: 'Saturday Morning · Opening Day',
+      isWeekendSpecial: true,
+      neighborhood: 'South Kensington',
+      address: 'Cromwell Road, South Kensington, London SW7 2RL',
       duration: '2.5 hours',
-      estimatedPP: 110,
-      tagline: 'Botanical facials, eucalyptus steam, and East London’s chicest independent boutiques.',
+      estimatedPP: 32,
+      rating: 4.8,
+      reviewCount: '70,050 Google reviews',
+      reviewHighlight: {
+        quote:
+          'World-class fashion and design storytelling inside London’s grandest museum — followed by coffee in the tiled Gamble Room and boutiques on Walton Street.',
+        source: 'Google Reviews Consensus',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+Cromwell+Road+London',
+      tagline: 'Be among the very first through the doors on Saturday Opening Day — Westwood, Bowie & Peter Saville.',
       description:
-        'Slip east to Redchurch Street, where cobblestoned Victorian warehouses house Le Labo, Aesop, Labour and Wait, and independent fashion ateliers. Pair a slow browse with a 60-minute deep-tissue massage or radiance facial so everyone arrives at Friday dinner glowing.',
+        'Timed to perfection for your exact weekend: Saturday, March 13, 2027 is public Opening Day of the V&A’s landmark fashion-and-music blockbuster, Punk to Pop (1972–85). Walk through Vivienne Westwood couture, David Bowie stagewear, Grace Jones silhouettes, and iconic album art — then stroll five minutes to Brompton Cross and Walton Street for chic Chelsea boutiques.',
       conciergeNote:
-        'Grab a cardamom knot and flat white at Jolene on Redchurch Street right after your treatments, then take a cab straight back west to dress for dinner.',
+        'Book the 10:00 AM timed entry right when tickets drop, linger in the historic tiled V&A café for an espresso, and leave an unhurried hour afterward to browse Joseph, Diptyque, and Brompton Cross.',
       highlights: [
-        '60-minute bespoke massage or botanical glow facial for all three',
-        'Independent design & fragrance browsing along Redchurch Street',
-        'Artisan bakery stop at Jolene or Pavilion Bakery before heading back to Soho',
+        'Public Opening Day (Sat Mar 13, 2027) of V&A’s flagship 1972–85 fashion & music exhibition',
+        'Vivienne Westwood, Bowie, Grace Jones & Peter Saville archives up close',
+        'Five-minute stroll to Brompton Cross, Walton Street & King’s Road boutiques',
       ],
-      officialUrl: 'https://www.sohohouse.com/en-us/houses/shoreditch-house',
-      mapPoint: { x: 805, y: 235, neighborhood: 'Shoreditch' },
+      officialUrl: 'https://www.vam.ac.uk/exhibitions/punk-to-pop',
+      mapPoint: { x: 280, y: 455, neighborhood: 'South Kensington' },
       gallery: [
         {
-          src: '/images/london/exp-spa-redchurch.jpg',
-          alt: 'Botanical apothecary shelves, linen robes, and serene candlelit spa sanctuary',
-          caption: 'Eucalyptus steam, linen robes, and Redchurch Street’s independent apothecaries.',
+          src: '/images/london/exp-va-punk-pop.jpg',
+          alt: 'Dramatic sunlit fashion and design exhibition gallery inside the V&A museum in South Kensington',
+          caption: 'Opening Day at the V&A — fashion, music, and South Kensington boutiques right outside.',
         },
       ],
     },
     {
-      id: 'london-jazz-martini',
-      name: "Ronnie Scott's Late Set & The Connaught Bar Martini",
-      slot: 'friday-nightcap',
-      slotLabel: 'Friday Nightcap',
-      neighborhood: 'Mayfair & Soho',
-      address: '47 Frith Street (Soho) & Carlos Place (Mayfair), London W1',
-      duration: '2 hours',
-      estimatedPP: 65,
-      tagline: 'The silver martini trolley in Mayfair — or velvety midnight jazz two doors from Hoppers.',
+      id: 'liberty-connaught',
+      name: 'Liberty London Shopping & Martini at The Connaught Bar',
+      slot: 'flexible',
+      slotLabel: 'Anytime · Unhurried Favorite',
+      neighborhood: 'Mayfair / Soho',
+      address: 'Regent Street (W1B 5AH) & Carlos Place, Mayfair (W1K 2AL)',
+      duration: '2.5 hours',
+      estimatedPP: 45,
+      rating: 4.7,
+      reviewCount: '2,519 Google reviews',
+      reviewHighlight: {
+        quote:
+          'Lose an afternoon among Liberty’s Tudor timber galleries and floral silks, then slide into The Connaught’s cubist silver salon for the finest tableside martini on earth.',
+        source: 'Google Reviews & World’s 50 Best Bars',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=The+Connaught+Bar+Carlos+Place+Mayfair+London',
+      tagline: 'Tudor timber galleries, silk scarves, and Mayfair’s legendary silver martini trolley.',
       description:
-        'London after dark at its absolute finest. Choose the theatrical choreography of The Connaught Bar’s bespoke martini trolley (house-made bitters, hand-cut ice, silver coupe) — or duck straight into Ronnie Scott’s crimson-velvet basement on Frith Street for the 22:30 late-night jazz set.',
+        'The dreamiest unstructured London pairing: wander all four creaking timber floors of Liberty London — scent hall, silk haberdashery, independent designers, and jewel-box homewares — before drifting ten minutes west into Mayfair for a pre-dinner or late-afternoon coupe rolled right to your velvet banquette at The Connaught Bar.',
       conciergeNote:
-        'If you pick Hoppers for dinner, Ronnie Scott’s is literally next door at 47 Frith Street — book the Late Late Show tickets in advance and glide from black pork kari to live saxophone in thirty seconds.',
+        'Zero rigid schedules required: browse Liberty & Carnaby at your own pace, drop shopping bags at the cloakroom, and arrive at The Connaught Bar right around 17:30 for the sweetest golden-hour glow.',
       highlights: [
-        'Tableside martini service crafted from The Connaught’s iconic silver trolley',
-        'Ronnie Scott’s world-famous Frith Street jazz cellar (late set from 22:30)',
-        'Low-lit glamour with zero velvet-rope attitude',
+        'Four historic Tudor-beamed floors of Liberty London’s fragrance, fashion & fabric halls',
+        'Tableside martini choreography from The Connaught Bar’s iconic silver trolley',
+        'Effortless stroll along Mount Street and New Bond Street in between',
       ],
-      officialUrl: 'https://www.ronniescotts.co.uk/',
-      mapPoint: { x: 455, y: 292, neighborhood: 'Mayfair & Soho' },
+      officialUrl: 'https://www.the-connaught.co.uk/restaurants-bars/connaught-bar/',
+      mapPoint: { x: 438, y: 318, neighborhood: 'Mayfair / Soho' },
       gallery: [
         {
           src: '/images/london/exp-jazz-martini.jpg',
-          alt: 'Low-lit London velvet jazz lounge and silver martini trolley with crystal coupe',
-          caption: 'Silver-trolley martinis and velvet-lit jazz — the quintessential London nightcap.',
+          alt: 'Sultry low-lit Mayfair bar with silver martini trolley and crystal coupe glass',
+          caption: 'Silk shopping bags at your feet, silver trolley rolling up, lemon twist catching the light.',
         },
       ],
     },
     {
-      id: 'london-west-end',
-      name: 'West End Theatre Night',
-      slot: 'friday-nightcap',
-      slotLabel: 'Friday Evening',
-      neighborhood: 'West End',
-      address: 'Shaftesbury Avenue & Covent Garden Theatres, London WC2',
-      duration: '2.5 hours',
-      estimatedPP: 95,
-      tagline: 'Gilded balconies, interval Champagne pre-ordered, and curtain up in Theatreland.',
-      description:
-        'There is nothing quite like the hush of a historic London playhouse right before the house lights dim. Whether it’s a razor-sharp West End play at the Noël Coward or a dazzling musical on Shaftesbury Avenue, pair it with a pre-theatre early seating or a celebratory late supper.',
-      conciergeNote:
-        'Pre-order your interval Champagne and ice cream tubs at the theatre bar before curtain up so you skip the queue and toast from the Dress Circle balcony.',
-      highlights: [
-        'Front-row Dress Circle seats in an ornate Victorian West End playhouse',
-        'Pre-ordered interval Champagne waiting at the bar',
-        'Seamless 5-minute stroll to Soho dinner spots before or after the curtain',
-      ],
-      officialUrl: 'https://officiallondontheatre.com/',
-      mapPoint: { x: 558, y: 342, neighborhood: 'West End' },
-      gallery: [
-        {
-          src: '/images/london/exp-west-end.jpg',
-          alt: 'Ornate gilded London West End theatre interior glowing with crimson velvet seats',
-          caption: 'Gilded balconies, crimson velvet, and the electric hush before curtain rise.',
-        },
-      ],
-    },
-    {
-      id: 'london-portobello',
-      name: 'Saturday Portobello Road Market & Notting Hill Bakery Walk',
+      id: 'portobello-notting-hill',
+      name: 'Slow Saturday in Notting Hill: Portobello & Westbourne Grove',
       slot: 'saturday-morning',
       slotLabel: 'Saturday Morning',
       neighborhood: 'Notting Hill',
       address: 'Portobello Road & Westbourne Grove, London W11',
       duration: '3 hours',
       estimatedPP: 35,
-      tagline: 'Pastel townhouses, silver antiques, and warm buns before the noon crowds roll in.',
+      rating: 4.6,
+      reviewCount: '19,400+ Google reviews',
+      reviewHighlight: {
+        quote:
+          'Arrive before ten for pastel crescents, vintage silver stalls, warm Buns from Home pastries, and the best boutique strolling on Westbourne Grove.',
+        source: 'Google Reviews Consensus',
+      },
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+Notting+Hill+London',
+      tagline: 'Pastel townhouses, vintage silver arcades, warm buns, and Westbourne Grove boutiques.',
       description:
-        'Saturday morning is Portobello’s golden hour. Arrive by 09:30 to stroll past mint-and-blush Victorian crescents, hunt vintage brassware and linen along the antique arcades, then drift down Westbourne Grove for coffee at Daylesford Organic or flaky pastries at Buns from Home and Layla Bakery.',
+        'Saturday morning is Notting Hill’s golden hour. Arrive around 09:30 to stroll past mint-and-blush Victorian crescents, hunt vintage brassware and linen along the Portobello arcades, then drift lazily down Westbourne Grove for Sézane, Toast, Couverture & The Garbstore, coffee at Daylesford, and warm pastries from Buns from Home.',
       conciergeNote:
-        'Start at the Notting Hill Gate end and walk north toward Golborne Road — you’ll beat the midday surge and still be back at the hotel by 13:00 to grab your weekender bags.',
+        'Start at the Notting Hill Gate end and weave onto Westbourne Grove and Ledbury Road — you’ll beat the midday surge and still be back at the hotel by 13:00 to grab your weekender bags.',
       highlights: [
-        'Peak Saturday morning antiques arcade before the afternoon rush',
+        'Peak Saturday morning antiques arcades before the afternoon crowds roll in',
         'Cinnamon buns at Buns from Home & sourdough viennoiserie at Layla Bakery',
-        'Boutique browsing along Westbourne Grove (Sézane, Toast, Couverture)',
+        'Unhurried boutique browsing along Westbourne Grove and Ledbury Road',
       ],
       officialUrl: 'https://www.visitportobello.com/',
-      mapPoint: { x: 165, y: 232, neighborhood: 'Notting Hill' },
+      mapPoint: { x: 175, y: 260, neighborhood: 'Notting Hill' },
       gallery: [
         {
           src: '/images/london/exp-portobello.jpg',
@@ -607,34 +650,49 @@ export const LONDON_DATA: CityData = {
         },
       ],
     },
+  ],
+  weekendHighlights: [
     {
-      id: 'london-borough-tate',
-      name: 'Borough Market Tasting Walk & Tate Modern',
-      slot: 'saturday-morning',
-      slotLabel: 'Saturday Morning',
-      neighborhood: 'South Bank & Borough',
-      address: '8 Southwark Street, London SE1 1TL',
-      duration: '3 hours',
-      estimatedPP: 40,
-      tagline: 'Monmouth flat whites, Neal’s Yard cheeses, and Turbine Hall art along the Thames.',
-      description:
-        'Cross the river early on Saturday while the Victorian ironwork of Borough Market smells of roasting Monmouth coffee, raclette, and warm Bread Ahead custard doughnuts. Pack wedges of aged Cheddar for Dad and the boys in Amsterdam, then stroll ten minutes west along the Thames to Tate Modern’s soaring Turbine Hall.',
-      conciergeNote:
-        'Hit Monmouth Coffee at 09:15 before the queue curls down Park Street, grab a ginger-pig sausage roll or oysters to share, and wrap with a 45-minute gallery sweep at Tate Modern (free entry) before heading to St Pancras or LCY.',
-      highlights: [
-        'Monmouth Coffee & Bread Ahead warm doughnuts under Victorian arches',
-        'Neal’s Yard Dairy cheese tasting (vacuum-packed for the trip home to Amsterdam!)',
-        'Scenic riverside walk along Bankside straight into Tate Modern’s Turbine Hall',
-      ],
-      officialUrl: 'https://boroughmarket.org.uk/',
-      mapPoint: { x: 710, y: 482, neighborhood: 'South Bank & Borough' },
-      gallery: [
-        {
-          src: '/images/london/exp-borough-tate.jpg',
-          alt: 'Historic London Victorian ironwork food market stalls with artisan cheeses and produce',
-          caption: 'Morning light through Borough’s Victorian arches — artisan cheese, warm pastries, and Thames air.',
-        },
-      ],
+      id: 'lon-wh-va',
+      title: 'V&A South Kensington — Punk to Pop (1972–85) Opening Day',
+      timing: 'Sat Mar 13 · Opens 10:00',
+      venue: 'Victoria and Albert Museum, South Kensington',
+      note: 'Public opening day of the V&A’s headline 2027 fashion & music exhibition featuring Vivienne Westwood, Bowie, and Peter Saville.',
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+Cromwell+Road+London',
     },
+    {
+      id: 'lon-wh-cassatt',
+      title: 'National Portrait Gallery — Mary Cassatt: Radical Impressionist',
+      timing: 'Opening Weekend (Opened Thu Mar 11)',
+      venue: 'National Portrait Gallery, St Martin’s Place',
+      note: 'The first major UK retrospective of the pioneering American Impressionist — open Friday & Saturday evenings until 21:00.',
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=National+Portrait+Gallery+St+Martins+Place+London',
+    },
+    {
+      id: 'lon-wh-sixnations',
+      title: 'Guinness Six Nations “Super Saturday”',
+      timing: 'Sat Mar 13 · Kickoff 16:40',
+      venue: 'Twickenham & Central London Pubs',
+      note: 'England vs. Scotland brings electric afternoon pub atmosphere — and deliciously calm morning boutiques before kickoff!',
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Soho+London',
+    },
+    {
+      id: 'lon-wh-langlang',
+      title: 'Lang Lang Live at Barbican Hall',
+      timing: 'Fri Mar 12 · 19:00',
+      venue: 'Barbican Centre, Silk Street EC2',
+      note: 'Virtuoso solo piano evening in the City if classical glamour ever tempts your Friday night.',
+      googleMapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Barbican+Centre+Silk+Street+London',
+    },
+  ],
+  shoppingStreets: [
+    'Marylebone High Street',
+    'Liberty London & Carnaby',
+    'Mount Street & Mayfair',
+    'Chiltern Street',
   ],
 };

@@ -19,24 +19,25 @@ export function getCityData(cityId: CityId): CityData {
 
 export const TRIP_META = {
   recipient: 'Brittany',
+  giver: 'Christian',
   travelers: ['Brittany', 'Mal', 'Jenna'] as const,
   partySize: 3,
   datesLabel: 'Friday, March 12 – Saturday, March 13, 2027',
   shortDatesLabel: 'Mar 12–13, 2027',
   durationLabel: '30 Hours · 1 Night',
   originCity: 'Amsterdam',
-  homeCrew: 'Dad, Oliver, Luca & Finn',
+  homeCrew: 'Christian, Oliver, Luca & Finn',
   revealImage: '/images/reveal/christmas-table.jpg',
   revealVideo: '/videos/reveal-ambient.mp4',
   christmasNote: {
     kicker: 'Christmas 2026 · A Private Invitation',
-    headline: 'Thirty Hours, Zero Bedtimes',
-    salutation: 'Dearest Brittany,',
+    headline: 'Thirty Hours, Completely Yours',
+    salutation: 'My dearest Brittany,',
     paragraphs: [
-      'Consider this your official boarding pass out of Amsterdam for one glorious overnight escape with Mal and Jenna — Friday morning March 12 through Saturday afternoon March 13, 2027.',
-      'You choose the city, the journey, the boutique suite, the Friday-night table, and every unhurried hour in between. Whether it’s lacy egg hoppers and Soho martinis in London or golden-hour Champagne on the Seine and Marais candlelight in Paris, the itinerary is entirely yours.',
-      'Back home, Dad has full command of Oliver, Luca, and Finn — snacks stocked, bedtime negotiated, zero group-chat emergencies permitted. Pack a weekender, leave the schedules behind, and go make a story.',
+      'Merry Christmas, love. Consider this your official boarding pass out of Amsterdam for thirty unhurried hours with Mal and Jenna — Friday morning, March 12 through Saturday afternoon, March 13, 2027.',
+      'No school runs, no bedtime negotiations, and zero alarms. Oliver, Luca, and Finn are completely covered at home with me — snacks stocked, stories queued, and strict orders against any group-chat emergencies.',
+      'You pick the city, how you travel, the townhouse suite, Friday night’s dinner table, and one or two favorite moments — with plenty of open hours baked in to wander, browse boutiques, and linger over coffee. London or Paris, it is entirely yours.',
     ],
-    signOff: 'Merry Christmas — All my love, always.',
+    signOff: 'All my love, always — Christian',
   },
 } as const;

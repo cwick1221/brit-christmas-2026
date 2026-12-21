@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { BookOpen } from 'lucide-react';
 import type { CityId } from '../data';
 import {
@@ -6,7 +7,6 @@ import {
   type Chapter,
   type CityChapter,
   type CityDraft,
-  type BudgetSnapshot,
   countSelections,
 } from '../state/useTripStore';
 
@@ -14,7 +14,6 @@ export interface ChapterNavProps {
   city: CityId;
   chapter: Chapter;
   draft: CityDraft;
-  budget: BudgetSnapshot;
   drawerOpen: boolean;
   onSwitchCity: (city: CityId) => void;
   onGoTo: (chapter: CityChapter) => void;
@@ -36,7 +35,7 @@ const isComplete = (id: CityChapter, d: CityDraft): boolean => {
     case 'dinner':
       return d.dinnerId !== null;
     case 'moments':
-      return Object.values(d.experiences).some((v) => v !== null);
+      return d.experienceIds.length > 0;
     case 'finale':
       return d.sealed;
     default:
@@ -48,7 +47,6 @@ export function ChapterNav({
   city,
   chapter,
   draft,
-  budget,
   drawerOpen,
   onSwitchCity,
   onGoTo,
@@ -56,8 +54,11 @@ export function ChapterNav({
   onToggleDrawer,
 }: ChapterNavProps) {
   const picked = countSelections(draft);
-  const hasPrices = budget.transitPP !== null || budget.hotelTotal !== null;
-  const budgetLabel = !hasPrices ? 'Budget open' : budget.withinBudget ? 'On budget' : 'Over budget';
+  const stepIndex = Math.max(
+    0,
+    CITY_CHAPTERS.findIndex((c) => c.id === chapter),
+  );
+  const progressPct = Math.round(((stepIndex + 1) / CITY_CHAPTERS.length) * 100);
 
   return (
     <header className="chapter-nav">
@@ -90,7 +91,7 @@ export function ChapterNav({
           ))}
         </div>
 
-        <nav className="chapter-rail" aria-label="Trip chapters">
+        <nav className="chapter-rail" aria-label="Trip steps">
           {CITY_CHAPTERS.map((c) => {
             const active = c.id === chapter;
             const done = isComplete(c.id, draft);
@@ -112,19 +113,29 @@ export function ChapterNav({
 
         <button
           type="button"
-          className={`passport-pill${hasPrices && !budget.withinBudget ? ' is-over' : ''}`}
+          className="passport-pill"
           onClick={onToggleDrawer}
           aria-expanded={drawerOpen}
           aria-controls="itinerary-drawer"
-          aria-label={`Passport and budget: ${picked} of ${TOTAL_SELECTIONS} selections, ${budgetLabel}`}
+          aria-label={`Your Passport: ${picked} of ${TOTAL_SELECTIONS} chosen`}
         >
           <BookOpen className="passport-pill__icon" aria-hidden="true" />
           <span className="passport-pill__stamps">
-            {picked}/{TOTAL_SELECTIONS} stamps
+            {picked} / {TOTAL_SELECTIONS} chosen
           </span>
-          <span className="passport-pill__divider" aria-hidden="true" />
-          <span className="passport-pill__budget">{budgetLabel}</span>
         </button>
+      </div>
+
+      <div
+        className="guided-progress"
+        style={{ '--progress': `${progressPct}%` } as CSSProperties}
+        role="progressbar"
+        aria-label="Trip planning progress"
+        aria-valuemin={1}
+        aria-valuemax={CITY_CHAPTERS.length}
+        aria-valuenow={stepIndex + 1}
+      >
+        <div className="guided-progress__bar" />
       </div>
     </header>
   );

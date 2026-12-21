@@ -53,6 +53,11 @@
 
   /* Hide interactive chrome */
   .chapter-nav,
+  .guided-progress,
+  .guided-dock,
+  .trip-film,
+  .budget-summary,
+  .budget-meter,
   .unseal,
   .gateway,
   .drawer,
@@ -71,6 +76,8 @@
   .venue-card__actions,
   .finale__actions,
   .chapter__foot,
+  .timeline__map-link,
+  .weekend-card__link,
   .no-print,
   video,
   audio,
@@ -232,19 +239,53 @@
   .city-map__pin-pulse,
   .city-map__tooltip { display: none !important; }
 
-  /* ---- Budget ------------------------------------------------------- */
-  .budget-summary {
-    border: 0.5pt solid #c9c2b4;
-    background: none !important;
+  /* ---- Weekend Happenings & Shopping Strip -------------------------- */
+  .weekend-strip {
     padding: 4mm;
+    background: none !important;
+    border-top: 0.75pt solid #8f887a;
+    border-bottom: 0.75pt solid #8f887a;
+    border-radius: 0;
+    gap: 3mm;
     break-inside: avoid;
   }
 
-  .budget-meter__track { border: 0.5pt solid #c9c2b4; background: #ffffff; }
-  .budget-meter__fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .weekend-strip__title { font-size: 13pt; }
+  .weekend-strip__lede { font-size: 9.5pt; }
+
+  .weekend-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3mm;
+  }
+
+  .weekend-card {
+    padding: 3mm;
+    background: none !important;
+    border: 0.5pt solid #c9c2b4;
+    break-inside: avoid;
+  }
+
+  .weekend-card__title { font-size: 10.5pt; }
+  .weekend-card__note { font-size: 8.5pt; }
+
+  .shopping-strip {
+    padding: 3mm 4mm;
+    background: none !important;
+    border: 0.5pt solid #c9c2b4;
+    break-inside: avoid;
+  }
+
+  .shopping-pill {
+    background: none !important;
+    border: 0.5pt solid #8f887a;
+    font-size: 9pt;
+    min-height: 0;
+    padding: 1mm 2.5mm;
+  }
 
   /* ---- Venue cards (if printing a chapter) ------------------------- */
-  .venue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm; }
+  .venue-grid,
+  .hotel-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm; }
 
   .venue-card {
     border: 0.5pt solid #c9c2b4;

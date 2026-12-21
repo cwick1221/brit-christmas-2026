@@ -4,7 +4,6 @@ import type {
   CityId,
   DinnerOption,
   ExperienceOption,
-  ExperienceSlot,
   HotelOption,
   TransitOption,
 } from '../data/types';
@@ -30,23 +29,23 @@ export const CITY_CHAPTERS: { id: CityChapter; num: string; label: string }[] = 
   { id: 'suite', num: '02', label: 'Suite' },
   { id: 'dinner', num: '03', label: 'Dinner' },
   { id: 'moments', num: '04', label: 'Moments' },
-  { id: 'finale', num: '05', label: 'Boarding Pass' },
+  { id: 'finale', num: '05', label: 'Film & Pass' },
 ];
 
-export const EXPERIENCE_SLOTS: ExperienceSlot[] = [
-  'friday-afternoon',
-  'friday-nightcap',
-  'saturday-morning',
-];
+/** Maximum relaxed highlights so plenty of open hours remain for shopping & wandering. */
+export const MAX_EXPERIENCES = 2;
 
-/** One fully independent draft per city — Brittany can build BOTH trips. */
+/** Transit + Suite + Dinner + up to 2 relaxed highlights. */
+export const TOTAL_SELECTIONS = 5;
+
+/** One fully independent draft per city — Brittany can explore BOTH trips freely. */
 export interface CityDraft {
   transitId: string | null;
   hotelId: string | null;
   dinnerId: string | null;
   seatingTime: string | null;
-  /** One experience id (or null) per slot so the 30 hours weave cleanly. */
-  experiences: Record<ExperienceSlot, string | null>;
+  /** Up to MAX_EXPERIENCES relaxed highlight IDs. */
+  experienceIds: string[];
   /** Whether the passport has been sealed on the finale screen. */
   sealed: boolean;
 }
@@ -67,7 +66,7 @@ type Action =
   | { type: 'selectHotel'; city: CityId; id: string | null }
   | { type: 'selectDinner'; city: CityId; id: string | null; seatingTime?: string | null }
   | { type: 'setSeatingTime'; city: CityId; time: string | null }
-  | { type: 'toggleExperience'; city: CityId; slot: ExperienceSlot; id: string }
+  | { type: 'toggleExperience'; city: CityId; id: string }
   | { type: 'setSealed'; city: CityId; sealed: boolean }
   | { type: 'resetCity'; city: CityId };
 
@@ -75,19 +74,15 @@ type Action =
 /*  Defaults & persistence                                                    */
 /* -------------------------------------------------------------------------- */
 
-const STORAGE_KEY = 'brittany-escape-2026:v1';
-const STATE_VERSION = 1;
+const STORAGE_KEY = 'brittany-escape-2026:v2';
+const STATE_VERSION = 2;
 
 export const emptyDraft = (): CityDraft => ({
   transitId: null,
   hotelId: null,
   dinnerId: null,
   seatingTime: null,
-  experiences: {
-    'friday-afternoon': null,
-    'friday-nightcap': null,
-    'saturday-morning': null,
-  },
+  experienceIds: [],
   sealed: false,
 });
 
@@ -109,17 +104,16 @@ const strOrNull = (v: unknown): string | null => (typeof v === 'string' ? v : nu
 const sanitizeDraft = (raw: unknown): CityDraft => {
   const base = emptyDraft();
   if (!isRecord(raw)) return base;
-  const exp = isRecord(raw.experiences) ? raw.experiences : {};
+  const rawExp = Array.isArray(raw.experienceIds) ? raw.experienceIds : [];
+  const experienceIds = Array.from(
+    new Set(rawExp.filter((v): v is string => typeof v === 'string')),
+  ).slice(0, MAX_EXPERIENCES);
   return {
     transitId: strOrNull(raw.transitId),
     hotelId: strOrNull(raw.hotelId),
     dinnerId: strOrNull(raw.dinnerId),
     seatingTime: strOrNull(raw.seatingTime),
-    experiences: {
-      'friday-afternoon': strOrNull(exp['friday-afternoon']),
-      'friday-nightcap': strOrNull(exp['friday-nightcap']),
-      'saturday-morning': strOrNull(exp['saturday-morning']),
-    },
+    experienceIds,
     sealed: raw.sealed === true,
   };
 };
@@ -140,7 +134,6 @@ const loadState = (): TripState => {
       typeof parsed.chapter === 'string' && (CHAPTERS as string[]).includes(parsed.chapter)
         ? (parsed.chapter as Chapter)
         : 'unseal';
-    // City chapters require a city; otherwise fall back gracefully.
     if (!activeCity && chapter !== 'unseal') chapter = letterOpened ? 'gateway' : 'unseal';
     return {
       version: STATE_VERSION,
@@ -162,7 +155,6 @@ const patchDraft = (state: TripState, city: CityId, patch: Partial<CityDraft>): 
   ...state,
   drafts: {
     ...state.drafts,
-    // Any edit to a sealed pass un-seals it so the ceremony reflects the latest plan.
     [city]: { ...state.drafts[city], sealed: false, ...patch },
   },
 });
@@ -198,12 +190,17 @@ function reducer(state: TripState, action: Action): TripState {
     case 'setSeatingTime':
       return patchDraft(state, action.city, { seatingTime: action.time });
     case 'toggleExperience': {
-      const current = state.drafts[action.city].experiences[action.slot];
+      const current = state.drafts[action.city].experienceIds;
+      if (current.includes(action.id)) {
+        return patchDraft(state, action.city, {
+          experienceIds: current.filter((id) => id !== action.id),
+        });
+      }
+      if (current.length >= MAX_EXPERIENCES) {
+        return state;
+      }
       return patchDraft(state, action.city, {
-        experiences: {
-          ...state.drafts[action.city].experiences,
-          [action.slot]: current === action.id ? null : action.id,
-        },
+        experienceIds: [...current, action.id],
       });
     }
     case 'setSealed':
@@ -222,7 +219,7 @@ function reducer(state: TripState, action: Action): TripState {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Hook                                                                      */
+/*  Selectors & Hook                                                          */
 /* -------------------------------------------------------------------------- */
 
 export interface TripActions {
@@ -233,33 +230,10 @@ export interface TripActions {
   selectHotel: (city: CityId, id: string | null) => void;
   selectDinner: (city: CityId, id: string | null, seatingTime?: string | null) => void;
   setSeatingTime: (city: CityId, time: string | null) => void;
-  toggleExperience: (city: CityId, slot: ExperienceSlot, id: string) => void;
+  toggleExperience: (city: CityId, id: string) => void;
   setSealed: (city: CityId, sealed: boolean) => void;
   resetCity: (city: CityId) => void;
 }
-
-/** Count of selections made in a draft (transit, hotel, dinner, + each experience). */
-export const countSelections = (draft: CityDraft): number =>
-  [draft.transitId, draft.hotelId, draft.dinnerId, ...EXPERIENCE_SLOTS.map((s) => draft.experiences[s])].filter(
-    (v) => v !== null,
-  ).length;
-
-export const TOTAL_SELECTIONS = 6;
-
-export const selectedExperienceIds = (draft: CityDraft): string[] =>
-  EXPERIENCE_SLOTS.map((s) => draft.experiences[s]).filter((v): v is string => v !== null);
-
-/* -------------------------------------------------------------------------- */
-/*  Budget & resolved selections                                              */
-/* -------------------------------------------------------------------------- */
-
-export const BUDGET = {
-  /** Round-trip transit target, per person (USD). */
-  transitPP: 300,
-  /** One-night hotel target, total for the party of three (USD). */
-  hotelTotal: 700,
-  party: 3,
-} as const;
 
 export interface ResolvedDraft {
   transit: TransitOption | null;
@@ -269,53 +243,19 @@ export interface ResolvedDraft {
   experiences: ExperienceOption[];
 }
 
+export const countSelections = (draft: CityDraft): number =>
+  [draft.transitId, draft.hotelId, draft.dinnerId].filter((v) => v !== null).length +
+  draft.experienceIds.length;
+
 export const resolveDraft = (city: CityData, draft: CityDraft): ResolvedDraft => ({
   transit: city.transitOptions.find((t) => t.id === draft.transitId) ?? null,
   hotel: city.hotels.find((h) => h.id === draft.hotelId) ?? null,
   dinner: city.dinners.find((d) => d.id === draft.dinnerId) ?? null,
   seatingTime: draft.seatingTime,
-  experiences: EXPERIENCE_SLOTS.map((slot) =>
-    city.experiences.find((e) => e.id === draft.experiences[slot] && e.slot === slot),
-  ).filter((e): e is ExperienceOption => e !== undefined),
+  experiences: draft.experienceIds
+    .map((id) => city.experiences.find((e) => e.id === id))
+    .filter((e): e is ExperienceOption => e !== undefined),
 });
-
-export interface BudgetSnapshot {
-  transitPP: number | null;
-  transitTotal: number | null;
-  hotelTotal: number | null;
-  dinnerPP: number | null;
-  experiencesPP: number;
-  transitOk: boolean;
-  hotelOk: boolean;
-  /** True when every chosen item is within target (unchosen items don't count against). */
-  withinBudget: boolean;
-  /** Estimated grand total for all three travellers. */
-  grandTotal: number;
-}
-
-export const computeBudget = (r: ResolvedDraft): BudgetSnapshot => {
-  const transitPP = r.transit?.estimatedPricePP ?? null;
-  const hotelTotal = r.hotel?.estimatedTotalUSD ?? null;
-  const dinnerPP = r.dinner?.estimatedPP ?? null;
-  const experiencesPP = r.experiences.reduce((sum, e) => sum + e.estimatedPP, 0);
-  const transitOk = transitPP === null || transitPP <= BUDGET.transitPP;
-  const hotelOk = hotelTotal === null || hotelTotal <= BUDGET.hotelTotal;
-  const transitTotal = transitPP === null ? null : transitPP * BUDGET.party;
-  return {
-    transitPP,
-    transitTotal,
-    hotelTotal,
-    dinnerPP,
-    experiencesPP,
-    transitOk,
-    hotelOk,
-    withinBudget: transitOk && hotelOk,
-    grandTotal:
-      (transitTotal ?? 0) + (hotelTotal ?? 0) + ((dinnerPP ?? 0) + experiencesPP) * BUDGET.party,
-  };
-};
-
-export const formatUSD = (n: number): string => `$${n.toLocaleString('en-US')}`;
 
 export function useTripStore(): { state: TripState; actions: TripActions } {
   const [state, dispatch] = useReducer(reducer, undefined, loadState);
@@ -324,7 +264,7 @@ export function useTripStore(): { state: TripState; actions: TripActions } {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Storage may be unavailable (private mode / quota); the app keeps working in-memory.
+      // Storage may be unavailable (private mode / quota); keep working in-memory.
     }
   }, [state]);
 
@@ -339,7 +279,7 @@ export function useTripStore(): { state: TripState; actions: TripActions } {
       selectHotel: (city, id) => dispatch({ type: 'selectHotel', city, id }),
       selectDinner: (city, id, seatingTime) => dispatch({ type: 'selectDinner', city, id, seatingTime }),
       setSeatingTime: (city, time) => dispatch({ type: 'setSeatingTime', city, time }),
-      toggleExperience: (city, slot, id) => dispatch({ type: 'toggleExperience', city, slot, id }),
+      toggleExperience: (city, id) => dispatch({ type: 'toggleExperience', city, id }),
       setSealed: (city, sealed) => dispatch({ type: 'setSealed', city, sealed }),
       resetCity: (city) => dispatch({ type: 'resetCity', city }),
     }),

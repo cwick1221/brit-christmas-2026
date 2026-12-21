@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
+  Calendar,
   Check,
   Copy,
   Home,
+  Navigation,
   Plane,
   Printer,
   Share2,
+  ShoppingBag,
   Stamp,
   TrainFront,
 } from 'lucide-react';
 import type { CityData, CityId } from '../data';
 import CityMap, { type MapPinKind } from './CityMap';
+import TripFilmPlayer from './TripFilmPlayer';
 import { buildItinerary } from '../utils/itineraryBuilder';
 import {
   copyItineraryToClipboard,
@@ -21,9 +25,7 @@ import {
   type ItineraryExportPayload,
 } from '../utils/exportItinerary';
 import {
-  BUDGET,
-  formatUSD,
-  type BudgetSnapshot,
+  MAX_EXPERIENCES,
   type CityChapter,
   type CityDraft,
   type ResolvedDraft,
@@ -33,7 +35,6 @@ export interface BoardingPassFinaleProps {
   city: CityData;
   draft: CityDraft;
   resolved: ResolvedDraft;
-  budget: BudgetSnapshot;
   otherCityName: string;
   onSeal: (sealed: boolean) => void;
   onGoTo: (chapter: CityChapter) => void;
@@ -58,7 +59,6 @@ export function BoardingPassFinale({
   city,
   draft,
   resolved,
-  budget,
   otherCityName,
   onSeal,
   onGoTo,
@@ -129,19 +129,16 @@ export function BoardingPassFinale({
   if (!transit) missing.push({ label: 'journey', chapter: 'journey' });
   if (!hotel) missing.push({ label: 'suite', chapter: 'suite' });
   if (!dinner) missing.push({ label: 'Friday dinner', chapter: 'dinner' });
-  if (experiences.length === 0) missing.push({ label: 'moments', chapter: 'moments' });
 
   const resolvedSeating = dinner ? seatingTime ?? dinner.seatingTimes[1] ?? dinner.seatingTimes[0] : null;
   const ModeIcon = transit?.mode === 'train' ? TrainFront : Plane;
-  const perPerson = Math.round(budget.grandTotal / BUDGET.party);
-  const dinnerPP = budget.dinnerPP ?? 0;
 
   return (
     <section className="chapter" aria-labelledby="finale-title">
       <div className="container">
         <div className="finale">
           <header className="finale__header">
-            <p className="eyebrow">05 · The Boarding Pass · {city.editorialKicker}</p>
+            <p className="eyebrow">05 · Your Film &amp; Boarding Pass · {city.editorialKicker}</p>
             <h1 id="finale-title" className="finale__title">
               {draft.sealed ? (
                 <>
@@ -149,33 +146,37 @@ export function BoardingPassFinale({
                 </>
               ) : (
                 <>
-                  Your passport to <em>{city.name}</em>
+                  Your escape to <em>{city.name}</em>
                 </>
               )}
             </h1>
             <p className="finale__lede">
               {draft.sealed
-                ? 'Thirty hours, three passengers, one very well-earned escape. Dad has the boys.'
-                : 'Review the plan, then press the wax to make it official.'}
+                ? 'Thirty unhurried hours, three passengers, and zero alarms. Christian has the boys.'
+                : 'Watch your bespoke weekend reel, review the itinerary, then press the wax to seal it.'}
             </p>
             {missing.length > 0 && (
-              <p className="body-sm muted">
+              <p className="body-sm muted no-print">
                 Still open:{' '}
                 {missing.map((m, i) => (
                   <span key={m.chapter}>
                     {i > 0 && ', '}
-                    <button type="button" className="btn btn--link btn--sm" onClick={() => onGoTo(m.chapter)}>
+                    <button
+                      type="button"
+                      className="btn btn--link btn--sm"
+                      onClick={() => onGoTo(m.chapter)}
+                    >
                       {m.label}
                     </button>
                   </span>
-                ))}
-                {' '}— the timeline fills those hours with concierge suggestions.
+                ))}{' '}
+                — or preview the concierge suggestions below.
               </p>
             )}
             {!draft.sealed && (
               <button
                 type="button"
-                className="btn btn--seal btn--lg btn--caps"
+                className="btn btn--seal btn--lg btn--caps no-print"
                 onClick={seal}
                 disabled={sealing}
                 aria-label="Seal my passport"
@@ -186,7 +187,17 @@ export function BoardingPassFinale({
             )}
           </header>
 
-          {/* ---------------------------------------------------------- Pass */}
+          {/* ------------------------------------------------- Bespoke Film */}
+          <TripFilmPlayer
+            city={city}
+            transit={transit}
+            hotel={hotel}
+            dinner={dinner}
+            seatingTime={seatingTime}
+            experiences={experiences}
+          />
+
+          {/* --------------------------------------------------------- Pass */}
           <article
             className={`boarding-pass${draft.sealed ? ' is-sealed' : ''}`}
             aria-label={`Boarding pass: Brittany, Mal and Jenna, Amsterdam to ${city.name}`}
@@ -229,7 +240,9 @@ export function BoardingPassFinale({
                 </div>
                 <div className="bp-field">
                   <dt className="bp-field__label">Return</dt>
-                  <dd className="bp-field__value">{transit ? `Sat ${transit.returnDepart}` : 'Sat PM'}</dd>
+                  <dd className="bp-field__value">
+                    {transit ? `Sat ${transit.returnDepart}` : 'Sat PM'}
+                  </dd>
                 </div>
                 <div className="bp-field">
                   <dt className="bp-field__label">Carrier</dt>
@@ -238,13 +251,13 @@ export function BoardingPassFinale({
                 <div className="bp-field">
                   <dt className="bp-field__label">Suite</dt>
                   <dd className="bp-field__value bp-field__value--serif" title={hotel?.name}>
-                    {hotel?.name ?? 'To be stamped'}
+                    {hotel?.name ?? 'To be chosen'}
                   </dd>
                 </div>
                 <div className="bp-field">
                   <dt className="bp-field__label">Friday dinner</dt>
                   <dd className="bp-field__value bp-field__value--serif" title={dinner?.name}>
-                    {dinner?.name ?? 'To be stamped'}
+                    {dinner?.name ?? 'To be chosen'}
                   </dd>
                 </div>
                 <div className="bp-field">
@@ -253,7 +266,9 @@ export function BoardingPassFinale({
                 </div>
                 <div className="bp-field" style={{ gridColumn: 'span 2' }}>
                   <dt className="bp-field__label">Home base</dt>
-                  <dd className="bp-field__value bp-field__value--serif">Dad + Oliver, Luca &amp; Finn</dd>
+                  <dd className="bp-field__value bp-field__value--serif">
+                    Christian + Oliver, Luca &amp; Finn
+                  </dd>
                 </div>
               </dl>
 
@@ -280,8 +295,10 @@ export function BoardingPassFinale({
                   <dd className="bp-field__value">Fri 12 Mar · {transit?.outboundDepart ?? 'AM'}</dd>
                 </div>
                 <div className="bp-field">
-                  <dt className="bp-field__label">Moments</dt>
-                  <dd className="bp-field__value">{experiences.length} of 3 stamped</dd>
+                  <dt className="bp-field__label">Highlights</dt>
+                  <dd className="bp-field__value">
+                    {experiences.length} of {MAX_EXPERIENCES} chosen
+                  </dd>
                 </div>
               </dl>
               <div className="boarding-pass__barcode" aria-hidden="true" />
@@ -314,76 +331,92 @@ export function BoardingPassFinale({
             <div>
               <p className="home-base__title">Home Base · Amsterdam</p>
               <p className="home-base__names">
-                Dad on full boy duty with <em>Oliver, Luca &amp; Finn</em> — snacks stocked, bedtimes
-                negotiated, no group-chat emergencies.
+                Christian on full boy duty with <em>Oliver, Luca &amp; Finn</em> — snacks stocked,
+                bedtimes negotiated, no group-chat emergencies.
               </p>
             </div>
           </aside>
 
-          {/* ---------------------------------------------------------- Map + budget */}
-          <div className="finale__grid">
-            <section className="finale__map" aria-labelledby="finale-map-title">
-              <h2 id="finale-map-title" className="sr-only">
-                Map of your {city.name} picks
-              </h2>
-              <CityMap
-                cityId={city.id}
-                hotels={city.hotels}
-                dinners={city.dinners}
-                experiences={city.experiences}
-                selectedHotelId={draft.hotelId}
-                selectedDinnerId={draft.dinnerId}
-                selectedExperienceIds={experiences.map((e) => e.id)}
-                onSelectPin={onSelectPin}
-              />
-            </section>
+          {/* ------------------------------------------------- Full-width Map */}
+          <section className="finale__map" aria-labelledby="finale-map-title">
+            <h2 id="finale-map-title" className="sr-only">
+              Map of your {city.name} picks
+            </h2>
+            <CityMap
+              cityId={city.id}
+              hotels={city.hotels}
+              dinners={city.dinners}
+              experiences={city.experiences}
+              selectedHotelId={draft.hotelId}
+              selectedDinnerId={draft.dinnerId}
+              selectedExperienceIds={experiences.map((e) => e.id)}
+              onSelectPin={onSelectPin}
+            />
+          </section>
 
-            <div className="finale__aside">
-              <section className="budget-summary" aria-labelledby="budget-summary-title">
-                <h2 id="budget-summary-title" className="budget-summary__title">
-                  Cost summary
-                </h2>
-                <ul className="budget-summary__rows">
-                  <li className="budget-summary__row">
-                    <span>
-                      Transit · {budget.transitPP === null ? 'not chosen' : `${formatUSD(budget.transitPP)} pp RT × 3`}
-                    </span>
-                    <span>{budget.transitTotal === null ? '—' : formatUSD(budget.transitTotal)}</span>
-                  </li>
-                  <li className="budget-summary__row">
-                    <span>Suite · 1 night for 3</span>
-                    <span>{budget.hotelTotal === null ? '—' : formatUSD(budget.hotelTotal)}</span>
-                  </li>
-                  <li className="budget-summary__row">
-                    <span>Friday dinner · ~{formatUSD(dinnerPP)} pp × 3</span>
-                    <span>{dinnerPP ? `~${formatUSD(dinnerPP * BUDGET.party)}` : '—'}</span>
-                  </li>
-                  <li className="budget-summary__row">
-                    <span>Moments · ~{formatUSD(budget.experiencesPP)} pp × 3</span>
-                    <span>
-                      {budget.experiencesPP ? `~${formatUSD(budget.experiencesPP * BUDGET.party)}` : '—'}
-                    </span>
-                  </li>
-                </ul>
-                <p className="budget-summary__total">
-                  <span>Estimated for three</span>
-                  <span>{formatUSD(budget.grandTotal)}</span>
-                </p>
-                <p className="body-sm muted">≈ {formatUSD(perPerson)} each, all-in.</p>
-                <p className={`budget-summary__status${budget.withinBudget ? '' : ' is-over'}`}>
-                  <Check aria-hidden="true" size={14} />
-                  {budget.withinBudget
-                    ? `Within the ≤ ${formatUSD(BUDGET.transitPP)} pp transit & ≤ ${formatUSD(BUDGET.hotelTotal)} hotel targets`
-                    : 'Over target — have a peek at the other options'}
-                </p>
-              </section>
+          {/* ------------------------------------ Shopping & Weekend Strip */}
+          <section className="shopping-strip" aria-labelledby="finale-shopping-title">
+            <div className="shopping-strip__head">
+              <p id="finale-shopping-title" className="shopping-strip__label">
+                <ShoppingBag aria-hidden="true" />
+                Favourite streets to wander &amp; shop
+              </p>
+              <p className="shopping-strip__note">Unhurried open hours baked into both days</p>
             </div>
-          </div>
+            <ul className="shopping-strip__list">
+              {city.shoppingStreets.map((street) => (
+                <li key={street} className="shopping-pill">
+                  {street}
+                </li>
+              ))}
+            </ul>
+          </section>
 
-          {/* ---------------------------------------------------------- Timeline */}
+          <section className="weekend-strip" aria-labelledby="finale-weekend-title">
+            <div className="weekend-strip__head">
+              <p className="eyebrow">
+                <Calendar
+                  aria-hidden="true"
+                  size={12}
+                  style={{ display: 'inline', verticalAlign: '-2px', marginRight: '6px' }}
+                />
+                March 12–13, 2027 · What’s on that weekend
+              </p>
+              <h2 id="finale-weekend-title" className="weekend-strip__title">
+                Happening in {city.name} while you’re in town
+              </h2>
+              <p className="weekend-strip__lede">
+                Real exhibitions, blooms, and concerts timed to your exact weekend — drop in if the
+                mood strikes.
+              </p>
+            </div>
+            <div className="weekend-grid">
+              {city.weekendHighlights.map((ev) => (
+                <article key={ev.id} className="weekend-card">
+                  <span className="weekend-card__timing">{ev.timing}</span>
+                  <h3 className="weekend-card__title">{ev.title}</h3>
+                  <p className="weekend-card__venue">{ev.venue}</p>
+                  <p className="weekend-card__note">{ev.note}</p>
+                  {ev.googleMapsUrl && (
+                    <a
+                      className="weekend-card__link"
+                      href={ev.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Navigation aria-hidden="true" size={13} />
+                      Open in Google Maps
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* ------------------------------------------------------- Timeline */}
           <section aria-labelledby="timeline-title" className="stack stack--lg">
             <header className="section-intro">
-              <p className="eyebrow">Minute by minute</p>
+              <p className="eyebrow">Unhurried rhythm</p>
               <h2 id="timeline-title" className="display-sm">
                 Your thirty hours in {city.name}
               </h2>
@@ -410,7 +443,20 @@ export function BoardingPassFinale({
                           <span className="timeline__tz">{item.timeZone}</span>
                         </span>
                         <span className="timeline__content">
-                          <span className="timeline__title">{item.title}</span>
+                          <span className="timeline__title">
+                            {item.title}
+                            {item.googleMapsUrl && (
+                              <a
+                                className="timeline__map-link"
+                                href={item.googleMapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Open ${item.title} in Google Maps`}
+                              >
+                                Map ↗
+                              </a>
+                            )}
+                          </span>
                           {item.subtitle && <span className="timeline__note">{item.subtitle}</span>}
                           <span className="timeline__note">{item.note}</span>
                         </span>

@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { Check, ChevronLeft, ChevronRight, Clock, ExternalLink, MapPin, X } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  ExternalLink,
+  MapPin,
+  Navigation,
+  Star,
+  X,
+} from 'lucide-react';
 import type { DinnerOption, ExperienceOption, HotelOption, MediaAsset } from '../data';
-import { BUDGET } from '../state/useTripStore';
 
 export type DossierTarget =
   | { kind: 'hotel'; item: HotelOption }
@@ -42,7 +51,6 @@ function Carousel({ slides, label }: { slides: MediaAsset[]; label: string }) {
     [count],
   );
 
-  // Keep index in sync with native touch-swipe scrolling (scroll-snap).
   const onScroll = () => {
     const track = trackRef.current;
     if (!track || track.clientWidth === 0) return;
@@ -50,7 +58,6 @@ function Carousel({ slides, label }: { slides: MediaAsset[]; label: string }) {
     if (i !== index) setIndex(Math.max(0, Math.min(count - 1, i)));
   };
 
-  // Mouse / pen drag-to-swipe (touch is handled natively by scroll-snap).
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch') return;
     drag.current = { x: e.clientX, id: e.pointerId };
@@ -97,13 +104,7 @@ function Carousel({ slides, label }: { slides: MediaAsset[]; label: string }) {
             aria-label={`${i + 1} of ${count}`}
             aria-hidden={i !== index}
           >
-            <img
-              className="carousel__img"
-              src={s.src}
-              alt={s.alt}
-              draggable={false}
-              decoding="async"
-            />
+            <img className="carousel__img" src={s.src} alt={s.alt} draggable={false} decoding="async" />
             {s.caption && <figcaption className="carousel__caption">{s.caption}</figcaption>}
           </figure>
         ))}
@@ -153,11 +154,10 @@ function Carousel({ slides, label }: { slides: MediaAsset[]; label: string }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Kind-specific body sections                                               */
+/*  Kind-specific body sections (price-free)                                  */
 /* -------------------------------------------------------------------------- */
 
 function hotelSections({ item }: { item: HotelOption }) {
-  const over = item.estimatedTotalUSD > BUDGET.hotelTotal;
   return {
     main: (
       <section className="dossier__section" aria-labelledby="dossier-amenities">
@@ -170,7 +170,6 @@ function hotelSections({ item }: { item: HotelOption }) {
               <span className="dossier__list-name">{item.suiteConfigName}</span>
               <span className="dossier__list-desc">{item.bedSetup}</span>
             </span>
-            <span className="dossier__list-price">${item.estimatedTotalUSD}</span>
           </li>
           {item.amenities.map((a) => (
             <li key={a} className="dossier__list-item">
@@ -188,15 +187,6 @@ function hotelSections({ item }: { item: HotelOption }) {
         <dd>{item.address}</dd>
         <dt>Beds</dt>
         <dd>{item.bedSetup}</dd>
-        <dt>Price</dt>
-        <dd>
-          <span className="num">${item.estimatedTotalUSD}</span> total · 1 night ·{' '}
-          {item.priceRangeLabel}
-          <br />
-          <span className={over ? 'tag tag--seal' : 'tag tag--sage'}>
-            {over ? 'Over' : 'Within'} ${BUDGET.hotelTotal} target
-          </span>
-        </dd>
         <dt>Getting about</dt>
         <dd>{item.walkNote}</dd>
       </dl>
@@ -254,11 +244,6 @@ function dinnerSections({
           <dd>{item.vibeTag}</dd>
           <dt>Address</dt>
           <dd>{item.address}</dd>
-          <dt>Estimate</dt>
-          <dd>
-            <span className="num">~${item.estimatedPP}</span> pp ·{' '}
-            <span className="num">~${item.estimatedPP * BUDGET.party}</span> for three
-          </dd>
         </dl>
       </>
     ),
@@ -283,29 +268,19 @@ function experienceSections({ item }: { item: ExperienceOption }) {
     ),
     facts: (
       <dl className="dossier__facts">
-        <dt>When</dt>
+        <dt>Best time</dt>
         <dd>{item.slotLabel}</dd>
-        <dt>Duration</dt>
+        <dt>Pace</dt>
         <dd>{item.duration}</dd>
         <dt>Address</dt>
         <dd>{item.address}</dd>
-        <dt>Estimate</dt>
-        <dd>
-          {item.estimatedPP > 0 ? (
-            <>
-              <span className="num">~${item.estimatedPP}</span> pp
-            </>
-          ) : (
-            'Free to wander'
-          )}
-        </dd>
       </dl>
     ),
   };
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Seating picker (shared with the inline dinner card)                       */
+/*  Seating picker                                                            */
 /* -------------------------------------------------------------------------- */
 
 export function SeatingPicker({
@@ -325,7 +300,11 @@ export function SeatingPicker({
     <div className="seating">
       <p className="seating__label">
         <span>
-          <Clock aria-hidden="true" size={12} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }} />
+          <Clock
+            aria-hidden="true"
+            size={12}
+            style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }}
+          />
           Friday seating
         </span>
         <span className="num">{value ?? 'Choose a time'}</span>
@@ -371,7 +350,6 @@ export function VenueDossierModal({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  /** Play the sheet's exit animation, then unmount. */
   const requestClose = useCallback(() => {
     if (closingRef.current) return;
     closingRef.current = true;
@@ -382,7 +360,6 @@ export function VenueDossierModal({
     window.setTimeout(() => onCloseRef.current(), reduce ? 0 : 260);
   }, []);
 
-  // Focus management, Escape to close, Tab trap, body scroll lock.
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -429,14 +406,15 @@ export function VenueDossierModal({
         ? dinnerSections({ item, seatingTime, onSeatingTime })
         : experienceSections({ item });
 
-  const priceSummary =
+  const footerSub =
     kind === 'hotel'
-      ? `$${item.estimatedTotalUSD} total · 1 night for 3`
+      ? `${item.neighborhood} · ${item.suiteConfigName}`
       : kind === 'dinner'
-        ? `~$${item.estimatedPP} pp${isSelected && seatingTime ? ` · ${seatingTime} seating` : ''}`
+        ? `${item.neighborhood} · ${item.cuisine}${isSelected && seatingTime ? ` · ${seatingTime}` : ''}`
         : `${item.slotLabel} · ${item.duration}`;
 
   const isPick = kind === 'dinner' && item.isBrittanyPick === true;
+  const isSpecial = kind === 'experience' && item.isWeekendSpecial === true;
   const nameNoun = kind === 'hotel' ? 'suite' : kind === 'dinner' ? 'table' : 'moment';
 
   return (
@@ -473,13 +451,27 @@ export function VenueDossierModal({
                   <MapPin aria-hidden="true" size={12} />
                   {KIND_LABEL[kind]} · {item.neighborhood}
                   {isPick && <span className="tag tag--seal">★ Brittany’s Pick</span>}
+                  {isSpecial && <span className="tag tag--seal">★ Mar 12–13 Special</span>}
                 </p>
                 <h2 id="dossier-title" className="dossier__title">
                   {item.name}
                 </h2>
                 <p className="dossier__tagline">{item.tagline}</p>
+                <div className="cluster" style={{ marginTop: '0.25rem' }}>
+                  <span className="rating-pill">
+                    <Star aria-hidden="true" />
+                    <span className="rating-pill__score">{item.rating.toFixed(1)}</span>
+                    <span className="rating-pill__count">· {item.reviewCount}</span>
+                  </span>
+                </div>
               </header>
               <p className="dossier__lede">{item.description}</p>
+
+              <blockquote className="review-quote">
+                <p className="review-quote__text">“{item.reviewHighlight.quote}”</p>
+                <cite className="review-quote__source">{item.reviewHighlight.source}</cite>
+              </blockquote>
+
               {sections.main}
             </div>
 
@@ -490,19 +482,32 @@ export function VenueDossierModal({
                 </h3>
                 {sections.facts}
               </section>
+
               <blockquote className="concierge-note">
                 <p>{item.conciergeNote}</p>
                 <cite>Concierge note</cite>
               </blockquote>
-              <a
-                className="dossier__link"
-                href={item.officialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Peek Official Site
-                <ExternalLink aria-hidden="true" />
-              </a>
+
+              <div className="dossier__links">
+                <a
+                  className="btn btn--ghost dossier__link-btn"
+                  href={item.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Navigation aria-hidden="true" />
+                  Open in Google Maps
+                </a>
+                <a
+                  className="btn btn--ghost dossier__link-btn"
+                  href={item.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink aria-hidden="true" />
+                  Official Website
+                </a>
+              </div>
             </aside>
           </div>
         </div>
@@ -510,7 +515,7 @@ export function VenueDossierModal({
         <footer className="dossier__footer">
           <div className="dossier__footer-summary">
             <p className="dossier__footer-title">{item.name}</p>
-            <p className="body-sm muted num">{priceSummary}</p>
+            <p className="body-sm muted">{footerSub}</p>
           </div>
           <div className="dossier__footer-actions">
             <button type="button" className="btn btn--ghost" onClick={requestClose}>
@@ -524,10 +529,10 @@ export function VenueDossierModal({
             >
               {isSelected ? (
                 <>
-                  <Check aria-hidden="true" /> Stamped — tap to remove
+                  <Check aria-hidden="true" /> Chosen — tap to remove
                 </>
               ) : (
-                `Stamp this ${nameNoun}`
+                `Choose this ${nameNoun}`
               )}
             </button>
           </div>

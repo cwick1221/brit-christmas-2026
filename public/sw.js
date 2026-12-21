@@ -1,6 +1,6 @@
-const CACHE_VERSION = 'v1';
-const SHELL_CACHE = `brittany-escape-shell-${CACHE_VERSION}`;
-const RUNTIME_CACHE = `brittany-escape-runtime-${CACHE_VERSION}`;
+const CACHE_VERSION = 'v2';
+const SHELL_CACHE = `brittany-escape-${CACHE_VERSION}-shell`;
+const RUNTIME_CACHE = `brittany-escape-${CACHE_VERSION}-runtime`;
 
 const SHELL_ASSETS = [
   '/',

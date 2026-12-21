@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BedDouble, Clock } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BedDouble,
+  Calendar,
+  Check,
+  Clock,
+  Navigation,
+  ShoppingBag,
+  Sparkles,
+} from 'lucide-react';
 import { CITIES } from './data';
-import type { CityData, CityId, ExperienceSlot } from './data';
+import type { CityData, CityId } from './data';
 import {
   CITY_CHAPTERS,
-  EXPERIENCE_SLOTS,
-  computeBudget,
+  MAX_EXPERIENCES,
   resolveDraft,
   useTripStore,
   type CityChapter,
@@ -43,22 +52,21 @@ const findTarget = (city: CityData, kind: MapPinKind, id: string): DossierTarget
   return item ? { kind: 'experience', item } : null;
 };
 
-const SLOT_META: Record<ExperienceSlot, { title: string; time: string; blurb: string }> = {
-  'friday-afternoon': {
-    title: 'Friday Afternoon',
-    time: 'Fri · 14:30 – 18:30',
-    blurb: 'Bags dropped, the city is yours until aperitif hour.',
-  },
-  'friday-nightcap': {
-    title: 'Friday Nightcap',
-    time: 'Fri · after dinner',
-    blurb: 'One more round before the suite — nobody is waking you at 6am.',
-  },
-  'saturday-morning': {
-    title: 'Saturday Morning',
-    time: 'Sat · 09:30 – 13:00',
-    blurb: 'A slow, delicious morning before the journey home.',
-  },
+const isStepComplete = (chapter: CityChapter, draft: CityDraft): boolean => {
+  switch (chapter) {
+    case 'journey':
+      return draft.transitId !== null;
+    case 'suite':
+      return draft.hotelId !== null;
+    case 'dinner':
+      return draft.dinnerId !== null;
+    case 'moments':
+      return draft.experienceIds.length > 0;
+    case 'finale':
+      return draft.sealed;
+    default:
+      return false;
+  }
 };
 
 /* -------------------------------------------------------------------------- */
@@ -93,7 +101,7 @@ function ChapterHead({
 }
 
 /* -------------------------------------------------------------------------- */
-/*  02 Suite                                                                  */
+/*  02 Suite (3 hotels side-by-side in .hotel-grid-3)                         */
 /* -------------------------------------------------------------------------- */
 
 interface ChapterProps {
@@ -112,9 +120,9 @@ function SuiteChapter({ city, draft, actions, onPeek }: ChapterProps) {
           id="chapter-suite-title"
           eyebrow="The Suite · Friday night for three"
           title="Where the three of you wake up"
-          lede={`Four boutique ${city.name} hotels with two-bed or connecting layouts for Brittany, Mal & Jenna — every one under the $700 one-night target, all in.`}
+          lede={`Three boutique ${city.name} stays hand-picked for Brittany, Mal & Jenna — proper beds, generous getting-ready space, and walkable streets outside the front door.`}
         />
-        <div className="grid grid--2">
+        <div className="hotel-grid-3">
           {city.hotels.map((h) => {
             const selected = draft.hotelId === h.id;
             return (
@@ -127,9 +135,9 @@ function SuiteChapter({ city, draft, actions, onPeek }: ChapterProps) {
                 tagline={h.tagline}
                 description={h.description}
                 gallery={h.gallery}
-                priceLabel={`$${h.estimatedTotalUSD} / night`}
+                rating={h.rating}
+                reviewCount={h.reviewCount}
                 isSelected={selected}
-                wide
                 stampText="Checked in"
                 meta={
                   <>
@@ -141,7 +149,7 @@ function SuiteChapter({ city, draft, actions, onPeek }: ChapterProps) {
                       />
                       <strong>{h.suiteConfigName}</strong> — {h.bedSetup}
                     </p>
-                    <span className="tag tag--sage tag--mono">≤ $700 · {h.priceRangeLabel}</span>
+                    <span className="tag tag--brass">{h.brandVibe}</span>
                   </>
                 }
                 onToggle={() => actions.selectHotel(city.id, selected ? null : h.id)}
@@ -161,7 +169,10 @@ function SuiteChapter({ city, draft, actions, onPeek }: ChapterProps) {
 
 function DinnerChapter({ city, draft, actions, onPeek }: ChapterProps) {
   const dinners = useMemo(
-    () => [...city.dinners].sort((a, b) => Number(b.isBrittanyPick === true) - Number(a.isBrittanyPick === true)),
+    () =>
+      [...city.dinners].sort(
+        (a, b) => Number(b.isBrittanyPick === true) - Number(a.isBrittanyPick === true),
+      ),
     [city.dinners],
   );
   const pick = dinners.find((d) => d.isBrittanyPick);
@@ -176,70 +187,69 @@ function DinnerChapter({ city, draft, actions, onPeek }: ChapterProps) {
           title="The Friday night table"
           lede={
             pick
-              ? `Five rooms worth dressing up for — starting with ${pick.name}, Brittany’s own pick. Stamp one, then choose your seating.`
-              : 'Five rooms worth dressing up for, all open on a Friday night. Stamp one, then choose your seating.'
+              ? `Five rooms worth dressing up for — starting with ${pick.name}, Brittany’s own pick. Choose one, then tap your preferred seating.`
+              : 'Five rooms worth dressing up for, all open on a Friday night. Choose one, then tap your preferred seating.'
           }
         />
         <div className="venue-grid">
           {dinners.map((d) => {
             const selected = draft.dinnerId === d.id;
             return (
-                <VenueCard
-                  key={d.id}
-                  kind="dinner"
-                  id={d.id}
-                  name={d.name}
-                  neighborhood={d.neighborhood}
-                  tagline={d.tagline}
-                  description={d.description}
-                  gallery={d.gallery}
-                  priceLabel={`~$${d.estimatedPP} pp`}
-                  isSelected={selected}
-                  isBrittanyPick={d.isBrittanyPick === true}
-                  stampText="Booked"
-                  meta={
-                    <>
-                      <p className="body-sm muted italic" style={{ flexBasis: '100%' }}>
-                        {d.vibeTag}
-                      </p>
-                      <span className="tag tag--brass" style={{ whiteSpace: 'normal' }}>
-                        {d.cuisine}
+              <VenueCard
+                key={d.id}
+                kind="dinner"
+                id={d.id}
+                name={d.name}
+                neighborhood={d.neighborhood}
+                tagline={d.tagline}
+                description={d.description}
+                gallery={d.gallery}
+                rating={d.rating}
+                reviewCount={d.reviewCount}
+                isSelected={selected}
+                isBrittanyPick={d.isBrittanyPick === true}
+                stampText="Booked"
+                meta={
+                  <>
+                    <p className="body-sm muted italic" style={{ flexBasis: '100%' }}>
+                      {d.vibeTag}
+                    </p>
+                    <span className="tag tag--brass">{d.cuisine}</span>
+                    {!selected && (
+                      <span className="tag tag--mono">
+                        <Clock aria-hidden="true" /> {d.seatingTimes.join(' · ')}
                       </span>
-                      {!selected && (
-                        <span className="tag tag--mono">
-                          <Clock aria-hidden="true" /> {d.seatingTimes.join(' · ')}
-                        </span>
-                      )}
-                    </>
-                  }
-                  onToggle={() =>
-                    selected
-                      ? actions.selectDinner(city.id, null)
-                      : actions.selectDinner(city.id, d.id, defaultSeating(d.seatingTimes))
-                  }
-                  onPeek={() => onPeek({ kind: 'dinner', item: d })}
-                >
-                  {selected && (
-                    <div className="venue-card__seating">
-                      <span className="venue-card__seating-label" id={`seat-${d.id}`}>
-                        Friday seating · {draft.seatingTime ?? 'choose a time'}
-                      </span>
-                      <div className="chip-group" role="group" aria-labelledby={`seat-${d.id}`}>
-                        {d.seatingTimes.map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            className={`chip chip--sm${draft.seatingTime === t ? ' is-active' : ''}`}
-                            aria-pressed={draft.seatingTime === t}
-                            onClick={() => actions.setSeatingTime(city.id, t)}
-                          >
-                            {t}
-                          </button>
-                        ))}
-                      </div>
+                    )}
+                  </>
+                }
+                onToggle={() =>
+                  selected
+                    ? actions.selectDinner(city.id, null)
+                    : actions.selectDinner(city.id, d.id, defaultSeating(d.seatingTimes))
+                }
+                onPeek={() => onPeek({ kind: 'dinner', item: d })}
+              >
+                {selected && (
+                  <div className="venue-card__seating">
+                    <span className="venue-card__seating-label" id={`seat-${d.id}`}>
+                      Friday seating · {draft.seatingTime ?? 'choose a time'}
+                    </span>
+                    <div className="chip-group" role="group" aria-labelledby={`seat-${d.id}`}>
+                      {d.seatingTimes.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          className={`chip chip--sm${draft.seatingTime === t ? ' is-active' : ''}`}
+                          aria-pressed={draft.seatingTime === t}
+                          onClick={() => actions.setSeatingTime(city.id, t)}
+                        >
+                          {t}
+                        </button>
+                      ))}
                     </div>
-                  )}
-                </VenueCard>
+                  </div>
+                )}
+              </VenueCard>
             );
           })}
         </div>
@@ -249,145 +259,263 @@ function DinnerChapter({ city, draft, actions, onPeek }: ChapterProps) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  04 Moments                                                                */
+/*  04 Moments — Calm, unhurried single grid (pick 1 or 2) + Shopping + Events*/
 /* -------------------------------------------------------------------------- */
 
 function MomentsChapter({
   city,
   draft,
-  actions,
   onPeek,
+  onToggleExperience,
   onSelectPin,
-}: ChapterProps & { onSelectPin: (kind: MapPinKind, id: string) => void }) {
-  const selectedIds = EXPERIENCE_SLOTS.map((s) => draft.experiences[s]).filter(
-    (v): v is string => v !== null,
-  );
+}: Omit<ChapterProps, 'actions'> & {
+  onToggleExperience: (id: string) => void;
+  onSelectPin: (kind: MapPinKind, id: string) => void;
+}) {
+  const chosenCount = draft.experienceIds.length;
   return (
     <section className="chapter" aria-labelledby="chapter-moments-title">
       <div className="container">
         <ChapterHead
           num="04"
           id="chapter-moments-title"
-          eyebrow="Moments · Friday afternoon to Saturday lunch"
-          title="Weave the thirty hours"
-          lede="One highlight per slot — Friday afternoon, a Friday nightcap and a slow Saturday morning. Leave any slot open and the concierge fills it with a stroll."
+          eyebrow={`Relaxed Moments · ${chosenCount} of ${MAX_EXPERIENCES} chosen`}
+          title="Pick 1 or 2 — leave plenty of time to shop & wander"
+          lede="Thirty hours fly best when half the clock stays delightfully unscheduled. Anchor the trip with one or two favourites, and we’ll weave generous boutique-wandering windows around them."
         />
 
-        {EXPERIENCE_SLOTS.map((slot) => {
-          const options = city.experiences.filter((e) => e.slot === slot);
-          if (options.length === 0) return null;
-          const chosen = options.find((e) => e.id === draft.experiences[slot]);
-          const meta = SLOT_META[slot];
-          return (
-            <section
-              key={slot}
-              className={`slot-group${chosen ? ' is-filled' : ''}`}
-              aria-labelledby={`slot-${slot}`}
-            >
-              <header className="slot-group__head">
-                <h2 id={`slot-${slot}`} className="slot-group__title">
-                  {meta.title}
-                  <span className="slot-group__time">{meta.time}</span>
-                </h2>
-                <p className="slot-group__hint">
-                  {chosen ? `✓ ${chosen.name}` : `${meta.blurb} Pick one.`}
-                </p>
-              </header>
-              <div className="venue-grid">
-                {options.map((e) => {
-                  const selected = draft.experiences[slot] === e.id;
-                  return (
-                    <VenueCard
-                      key={e.id}
-                      kind="experience"
-                      id={e.id}
-                      name={e.name}
-                      neighborhood={e.neighborhood}
-                      tagline={e.tagline}
-                      description={e.description}
-                      gallery={e.gallery}
-                      priceLabel={e.estimatedPP > 0 ? `~$${e.estimatedPP} pp` : 'Free'}
-                      isSelected={selected}
-                      headingLevel={3}
-                      meta={
-                        <>
-                          <span className="tag tag--brass">{e.slotLabel}</span>
-                          <span className="tag tag--mono">
-                            <Clock aria-hidden="true" /> {e.duration}
-                          </span>
-                        </>
-                      }
-                      onToggle={() => actions.toggleExperience(city.id, slot, e.id)}
-                      onPeek={() => onPeek({ kind: 'experience', item: e })}
-                    />
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-
-        <section className="map-preview" aria-labelledby="moments-map-title">
-          <div className="map-preview__text">
-            <p className="eyebrow">Live map</p>
-            <h2 id="moments-map-title" className="display-sm">
-              Watch the trip connect
-            </h2>
-            <p className="body-sm muted">
-              Every stamp drops a pin; dashed routes trace the way from your suite. Tap any dot to peek
-              inside.
-            </p>
+        <div className="chapter__body">
+          <div className="grid grid--2">
+            {city.experiences.map((e) => {
+              const selected = draft.experienceIds.includes(e.id);
+              return (
+                <VenueCard
+                  key={e.id}
+                  kind="experience"
+                  id={e.id}
+                  name={e.name}
+                  neighborhood={e.neighborhood}
+                  tagline={e.tagline}
+                  description={e.description}
+                  gallery={e.gallery}
+                  rating={e.rating}
+                  reviewCount={e.reviewCount}
+                  isSelected={selected}
+                  isWeekendSpecial={e.isWeekendSpecial === true}
+                  headingLevel={2}
+                  stampText="Chosen"
+                  meta={
+                    <>
+                      <span className="tag tag--brass">{e.slotLabel}</span>
+                      <span className="tag tag--mono">
+                        <Clock aria-hidden="true" /> {e.duration}
+                      </span>
+                    </>
+                  }
+                  onToggle={() => onToggleExperience(e.id)}
+                  onPeek={() => onPeek({ kind: 'experience', item: e })}
+                />
+              );
+            })}
           </div>
-          <CityMap
-            cityId={city.id}
-            hotels={city.hotels}
-            dinners={city.dinners}
-            experiences={city.experiences}
-            selectedHotelId={draft.hotelId}
-            selectedDinnerId={draft.dinnerId}
-            selectedExperienceIds={selectedIds}
-            onSelectPin={onSelectPin}
-          />
-        </section>
+
+          <section className="shopping-strip" aria-labelledby="moments-shopping-title">
+            <div className="shopping-strip__head">
+              <p id="moments-shopping-title" className="shopping-strip__label">
+                <ShoppingBag aria-hidden="true" />
+                Baked-in boutique wandering streets
+              </p>
+              <p className="shopping-strip__note">Automatically woven into Friday afternoon &amp; Saturday morning</p>
+            </div>
+            <ul className="shopping-strip__list">
+              {city.shoppingStreets.map((street) => (
+                <li key={street} className="shopping-pill">
+                  {street}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="weekend-strip" aria-labelledby="moments-weekend-title">
+            <div className="weekend-strip__head">
+              <p className="eyebrow">
+                <Calendar
+                  aria-hidden="true"
+                  size={12}
+                  style={{ display: 'inline', verticalAlign: '-2px', marginRight: '6px' }}
+                />
+                March 12–13, 2027 · Special to your exact weekend
+              </p>
+              <h2 id="moments-weekend-title" className="weekend-strip__title">
+                What’s happening in {city.name}
+              </h2>
+              <p className="weekend-strip__lede">
+                Opening-weekend exhibitions, seasonal blooms, and live shows on your exact dates.
+              </p>
+            </div>
+            <div className="weekend-grid">
+              {city.weekendHighlights.map((ev) => (
+                <article key={ev.id} className="weekend-card">
+                  <span className="weekend-card__timing">{ev.timing}</span>
+                  <h3 className="weekend-card__title">{ev.title}</h3>
+                  <p className="weekend-card__venue">{ev.venue}</p>
+                  <p className="weekend-card__note">{ev.note}</p>
+                  {ev.googleMapsUrl && (
+                    <a
+                      className="weekend-card__link"
+                      href={ev.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Navigation aria-hidden="true" size={13} />
+                      Open in Google Maps
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="map-preview" aria-labelledby="moments-map-title">
+            <div className="map-preview__text">
+              <p className="eyebrow">Live map</p>
+              <h2 id="moments-map-title" className="display-sm">
+                Watch the trip connect
+              </h2>
+              <p className="body-sm muted">
+                Every pick drops a pin; dashed routes trace the easy stroll from your suite. Tap any
+                marker to peek inside.
+              </p>
+            </div>
+            <CityMap
+              cityId={city.id}
+              hotels={city.hotels}
+              dinners={city.dinners}
+              experiences={city.experiences}
+              selectedHotelId={draft.hotelId}
+              selectedDinnerId={draft.dinnerId}
+              selectedExperienceIds={draft.experienceIds}
+              onSelectPin={onSelectPin}
+            />
+          </section>
+        </div>
       </div>
     </section>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Chapter footer (prev / next)                                              */
+/*  Guided Bottom Touch Dock                                                  */
 /* -------------------------------------------------------------------------- */
 
-function ChapterFoot({
+function GuidedDock({
+  city,
   chapter,
-  onGoTo,
-  onGateway,
+  draft,
+  otherCityName,
+  onBack,
+  onNext,
+  onSeal,
+  onExploreOther,
 }: {
+  city: CityData;
   chapter: CityChapter;
-  onGoTo: (c: CityChapter) => void;
-  onGateway: () => void;
+  draft: CityDraft;
+  otherCityName: string;
+  onBack: () => void;
+  onNext: (next: CityChapter) => void;
+  onSeal: () => void;
+  onExploreOther: () => void;
 }) {
   const idx = CITY_CHAPTERS.findIndex((c) => c.id === chapter);
   const prev = idx > 0 ? CITY_CHAPTERS[idx - 1] : null;
   const next = idx < CITY_CHAPTERS.length - 1 ? CITY_CHAPTERS[idx + 1] : null;
-  if (!next) return null;
+  const ready = isStepComplete(chapter, draft);
+
+  const hint = (() => {
+    switch (chapter) {
+      case 'journey':
+        return draft.transitId ? 'Route chosen — ready for suites' : 'Tap Eurostar or the direct flight';
+      case 'suite':
+        return draft.hotelId ? 'Suite chosen — ready for dinner' : 'Tap your favourite townhouse stay';
+      case 'dinner':
+        return draft.dinnerId ? 'Table chosen — ready for moments' : 'Choose Friday’s dinner table';
+      case 'moments':
+        return draft.experienceIds.length === 0
+          ? 'Pick 1 or 2 highlights, or continue open'
+          : `${draft.experienceIds.length} of ${MAX_EXPERIENCES} chosen — ready for your film`;
+      case 'finale':
+        return draft.sealed
+          ? `${city.name} passport sealed`
+          : 'Watch your film, then press the wax to seal';
+      default:
+        return '';
+    }
+  })();
+
+  const nextLabel = next
+    ? next.id === 'finale'
+      ? 'Watch Film & Pass'
+      : `Continue: ${next.label}`
+    : draft.sealed
+      ? `Explore ${otherCityName}`
+      : 'Seal My Passport';
+
+  const onPrimary = () => {
+    if (next) onNext(next.id);
+    else if (draft.sealed) onExploreOther();
+    else onSeal();
+  };
+
   return (
-    <div className="container no-print">
-      <nav className="chapter__foot" aria-label="Chapter navigation">
-        {prev ? (
-          <button type="button" className="btn btn--ghost" onClick={() => onGoTo(prev.id)}>
-            <ArrowLeft aria-hidden="true" /> {prev.num} {prev.label}
-          </button>
-        ) : (
-          <button type="button" className="btn btn--ghost" onClick={onGateway}>
-            <ArrowLeft aria-hidden="true" /> Choose a city
-          </button>
-        )}
-        <button type="button" className="btn btn--primary btn--lg" onClick={() => onGoTo(next.id)}>
-          Next: {next.num} {next.label} <ArrowRight aria-hidden="true" />
+    <nav className="guided-dock no-print" aria-label="Guided step controls">
+      <div className="guided-dock__inner">
+        <button
+          type="button"
+          className="btn btn--ghost guided-dock__back"
+          onClick={onBack}
+        >
+          <ArrowLeft aria-hidden="true" />
+          {prev ? prev.label : 'Cities'}
         </button>
-      </nav>
-    </div>
+
+        <div className="guided-dock__meta">
+          <span className="guided-dock__step">
+            Step {idx + 1} of {CITY_CHAPTERS.length}
+          </span>
+          <span className="guided-dock__dots" aria-hidden="true">
+            {CITY_CHAPTERS.map((c, i) => {
+              const active = i === idx;
+              const complete = isStepComplete(c.id, draft);
+              return (
+                <span
+                  key={c.id}
+                  className={`guided-dock__dot${active ? ' is-active' : ''}${
+                    complete ? ' is-complete' : ''
+                  }`}
+                />
+              );
+            })}
+          </span>
+          <span className="guided-dock__hint">{hint}</span>
+        </div>
+
+        <button
+          type="button"
+          className={`btn ${chapter === 'finale' && !draft.sealed ? 'btn--seal' : 'btn--primary'} guided-dock__next${
+            ready || chapter === 'moments' ? ' is-ready' : ''
+          }`}
+          onClick={onPrimary}
+        >
+          {nextLabel}
+          {chapter === 'finale' && !draft.sealed ? (
+            <Sparkles aria-hidden="true" />
+          ) : (
+            <ArrowRight aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </nav>
   );
 }
 
@@ -399,6 +527,8 @@ export default function App() {
   const { state, actions } = useTripStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [dossier, setDossier] = useState<DossierTarget | null>(null);
+  const [appToast, setAppToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
 
   const cityId = state.activeCity;
   const inCity = cityId !== null && state.chapter !== 'unseal' && state.chapter !== 'gateway';
@@ -406,21 +536,25 @@ export default function App() {
   const draft = cityId ? state.drafts[cityId] : null;
 
   const resolved = useMemo(() => (city && draft ? resolveDraft(city, draft) : null), [city, draft]);
-  const budget = useMemo(() => (resolved ? computeBudget(resolved) : null), [resolved]);
 
-  // Theme hook on <html> too, so body/backdrop colours follow the active city.
+  const showToast = useCallback((msg: string) => {
+    setAppToast(msg);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setAppToast(null), 3200);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
   useEffect(() => {
     const root = document.documentElement;
     if (inCity && cityId) root.dataset.city = cityId;
     else delete root.dataset.city;
   }, [inCity, cityId]);
 
-  // Fresh page for each chapter / city.
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
   }, [state.chapter, cityId]);
 
-  // Close overlays when leaving a city.
   useEffect(() => {
     if (!inCity) {
       setDrawerOpen(false);
@@ -443,6 +577,19 @@ export default function App() {
     [city],
   );
 
+  const handleToggleExperience = useCallback(
+    (id: string) => {
+      if (!cityId || !draft) return;
+      const already = draft.experienceIds.includes(id);
+      if (!already && draft.experienceIds.length >= MAX_EXPERIENCES) {
+        showToast('Two highlights keeps the weekend unhurried — tap a chosen moment to swap.');
+        return;
+      }
+      actions.toggleExperience(cityId, id);
+    },
+    [cityId, draft, actions, showToast],
+  );
+
   /* ---------------------------------------------------------------- Unseal */
   if (state.chapter === 'unseal') {
     return (
@@ -458,7 +605,7 @@ export default function App() {
   }
 
   /* --------------------------------------------------------------- Gateway */
-  if (!inCity || !city || !draft || !resolved || !budget || !cityId) {
+  if (!inCity || !city || !draft || !resolved || !cityId) {
     return <CityGateway drafts={state.drafts} onEnter={(c) => actions.enterCity(c)} />;
   }
 
@@ -472,7 +619,7 @@ export default function App() {
         ? draft.hotelId === dossier.item.id
         : dossier.kind === 'dinner'
           ? draft.dinnerId === dossier.item.id
-          : draft.experiences[dossier.item.slot] === dossier.item.id;
+          : draft.experienceIds.includes(dossier.item.id);
 
   const toggleDossier = () => {
     if (!dossier) return;
@@ -482,7 +629,7 @@ export default function App() {
       if (dossierSelected) actions.selectDinner(cityId, null);
       else actions.selectDinner(cityId, dossier.item.id, defaultSeating(dossier.item.seatingTimes));
     } else {
-      actions.toggleExperience(cityId, dossier.item.slot, dossier.item.id);
+      handleToggleExperience(dossier.item.id);
     }
   };
 
@@ -495,9 +642,16 @@ export default function App() {
   const chapterProps: ChapterProps = { city, draft, actions, onPeek: setDossier };
   const goChapter = (c: CityChapter) => actions.goTo(c);
   const toGateway = () => actions.goTo('gateway');
+  const otherCity = CITIES[OTHER_CITY[cityId]];
+
+  const stepIdx = CITY_CHAPTERS.findIndex((c) => c.id === chapter);
+  const onDockBack = () => {
+    if (stepIdx > 0) goChapter(CITY_CHAPTERS[stepIdx - 1].id);
+    else toGateway();
+  };
 
   return (
-    <div className="app" data-city={cityId}>
+    <div className="app has-guided-dock" data-city={cityId}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -506,7 +660,6 @@ export default function App() {
         city={cityId}
         chapter={chapter}
         draft={draft}
-        budget={budget}
         drawerOpen={drawerOpen}
         onSwitchCity={(c) => actions.enterCity(c)}
         onGoTo={goChapter}
@@ -515,47 +668,67 @@ export default function App() {
       />
 
       <main id="main" className="app__main" tabIndex={-1}>
-        {chapter === 'journey' && (
-          <TransitSelector
-            city={city}
-            selectedId={draft.transitId}
-            onSelect={(id) => actions.selectTransit(cityId, id)}
-          />
-        )}
-        {chapter === 'suite' && <SuiteChapter {...chapterProps} />}
-        {chapter === 'dinner' && <DinnerChapter {...chapterProps} />}
-        {chapter === 'moments' && <MomentsChapter {...chapterProps} onSelectPin={openPin} />}
-        {chapter === 'finale' && (
-          <BoardingPassFinale
-            city={city}
-            draft={draft}
-            resolved={resolved}
-            budget={budget}
-            otherCityName={CITIES[OTHER_CITY[cityId]].name}
-            onSeal={(sealed) => actions.setSealed(cityId, sealed)}
-            onGoTo={goChapter}
-            onExploreOther={() => actions.enterCity(OTHER_CITY[cityId], 'journey')}
-            onSelectPin={openPin}
-          />
-        )}
-
-        <ChapterFoot chapter={chapter} onGoTo={goChapter} onGateway={toGateway} />
+        <div key={`${cityId}-${chapter}`} className="chapter-stage">
+          {chapter === 'journey' && (
+            <TransitSelector
+              city={city}
+              selectedId={draft.transitId}
+              onSelect={(id) => actions.selectTransit(cityId, id)}
+            />
+          )}
+          {chapter === 'suite' && <SuiteChapter {...chapterProps} />}
+          {chapter === 'dinner' && <DinnerChapter {...chapterProps} />}
+          {chapter === 'moments' && (
+            <MomentsChapter
+              city={city}
+              draft={draft}
+              onPeek={setDossier}
+              onToggleExperience={handleToggleExperience}
+              onSelectPin={openPin}
+            />
+          )}
+          {chapter === 'finale' && (
+            <BoardingPassFinale
+              city={city}
+              draft={draft}
+              resolved={resolved}
+              otherCityName={otherCity.name}
+              onSeal={(sealed) => actions.setSealed(cityId, sealed)}
+              onGoTo={goChapter}
+              onExploreOther={() => actions.enterCity(OTHER_CITY[cityId], 'journey')}
+              onSelectPin={openPin}
+            />
+          )}
+        </div>
       </main>
 
       <footer className="colophon no-print">
-        <p className="colophon__mark">With love, from Amsterdam</p>
+        <p className="colophon__mark">All my love, always — Christian</p>
         <p style={{ marginInline: 'auto' }}>
-          Brittany · Mal · Jenna — Fri 12 & Sat 13 March 2027. Both city drafts save automatically on
-          this iPad.
+          Brittany · Mal · Jenna — Fri 12 &amp; Sat 13 March 2027. Both London &amp; Paris drafts
+          save automatically on this iPad.
         </p>
       </footer>
+
+      <GuidedDock
+        city={city}
+        chapter={chapter}
+        draft={draft}
+        otherCityName={otherCity.name}
+        onBack={onDockBack}
+        onNext={goChapter}
+        onSeal={() => {
+          actions.setSealed(cityId, true);
+          showToast(`Passport sealed — ${city.name}, here we come.`);
+        }}
+        onExploreOther={() => actions.enterCity(OTHER_CITY[cityId], 'journey')}
+      />
 
       <ItineraryDrawer
         open={drawerOpen}
         city={city}
         draft={draft}
         resolved={resolved}
-        budget={budget}
         onClose={closeDrawer}
         onGoTo={goChapter}
         onReset={() => actions.resetCity(cityId)}
@@ -570,11 +743,22 @@ export default function App() {
         key={dossier ? `${dossier.kind}-${dossier.item.id}` : 'none'}
         target={dossier}
         isSelected={dossierSelected}
-        seatingTime={dossier?.kind === 'dinner' && draft.dinnerId === dossier.item.id ? draft.seatingTime : null}
+        seatingTime={
+          dossier?.kind === 'dinner' && draft.dinnerId === dossier.item.id
+            ? draft.seatingTime
+            : null
+        }
         onToggleSelect={toggleDossier}
         onSeatingTime={dossierSeating}
         onClose={closeDossier}
       />
+
+      {appToast && (
+        <div className="toast" role="status" aria-live="polite">
+          <Check aria-hidden="true" />
+          {appToast}
+        </div>
+      )}
     </div>
   );
 }

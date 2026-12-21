@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   ArrowRight,
   BedDouble,
+  Check,
   Plane,
   RotateCcw,
   Sparkles,
@@ -10,15 +11,12 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react';
-import type { CityData, ExperienceSlot } from '../data';
+import type { CityData } from '../data';
 import CityMap, { type MapPinKind } from './CityMap';
 import {
-  BUDGET,
-  EXPERIENCE_SLOTS,
+  MAX_EXPERIENCES,
   TOTAL_SELECTIONS,
   countSelections,
-  formatUSD,
-  type BudgetSnapshot,
   type CityChapter,
   type CityDraft,
   type ResolvedDraft,
@@ -29,7 +27,6 @@ export interface ItineraryDrawerProps {
   city: CityData;
   draft: CityDraft;
   resolved: ResolvedDraft;
-  budget: BudgetSnapshot;
   onClose: () => void;
   onGoTo: (chapter: CityChapter) => void;
   onReset: () => void;
@@ -37,24 +34,18 @@ export interface ItineraryDrawerProps {
   onSelectPin?: (kind: MapPinKind, id: string) => void;
 }
 
-const SLOT_LABEL: Record<ExperienceSlot, string> = {
-  'friday-afternoon': 'Friday Afternoon',
-  'friday-nightcap': 'Friday Nightcap',
-  'saturday-morning': 'Saturday Morning',
-};
-
 interface RowProps {
   kind: string;
   name: string | null;
   emptyPrompt: string;
   detail?: string;
-  price?: string;
+  badge?: string;
   thumb?: string;
   icon: ReactNode;
   onChoose: () => void;
 }
 
-function SelectionRow({ kind, name, emptyPrompt, detail, price, thumb, icon, onChoose }: RowProps) {
+function SelectionRow({ kind, name, emptyPrompt, detail, badge, thumb, icon, onChoose }: RowProps) {
   const empty = name === null;
   return (
     <li className={`selection-list__item${empty ? ' is-empty' : ''}`}>
@@ -75,48 +66,11 @@ function SelectionRow({ kind, name, emptyPrompt, detail, price, thumb, icon, onC
           Choose
         </button>
       ) : (
-        <span className="selection-list__price">{price}</span>
+        <span className="selection-list__price">
+          {badge ?? <Check aria-hidden="true" size={16} />}
+        </span>
       )}
     </li>
-  );
-}
-
-function Meter({
-  label,
-  value,
-  cap,
-  note,
-}: {
-  label: string;
-  value: number | null;
-  cap: number;
-  note: string;
-}) {
-  const pct = value === null ? 0 : Math.round((value / cap) * 100);
-  const state = value === null ? '' : value > cap ? ' is-over' : pct >= 92 ? ' is-near' : '';
-  return (
-    <div
-      className={`budget-meter${state}`}
-      style={{ ['--pct' as string]: String(pct) }}
-      role="meter"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={cap}
-      aria-valuenow={value ?? 0}
-      aria-valuetext={value === null ? 'Not chosen yet' : `${formatUSD(value)} of ${formatUSD(cap)}`}
-    >
-      <div className="budget-meter__head">
-        <span className="budget-meter__label">{label}</span>
-        <span className="budget-meter__value">
-          {value === null ? '—' : formatUSD(value)}{' '}
-          <span className="budget-meter__cap">/ ≤ {formatUSD(cap)}</span>
-        </span>
-      </div>
-      <div className="budget-meter__track" aria-hidden="true">
-        <span className="budget-meter__fill" />
-      </div>
-      <p className="budget-meter__note">{note}</p>
-    </div>
   );
 }
 
@@ -125,7 +79,6 @@ export function ItineraryDrawer({
   city,
   draft,
   resolved,
-  budget,
   onClose,
   onGoTo,
   onReset,
@@ -157,7 +110,6 @@ export function ItineraryDrawer({
   if (!transit) missing.push('journey');
   if (!hotel) missing.push('suite');
   if (!dinner) missing.push('Friday dinner');
-  if (experiences.length === 0) missing.push('a moment or two');
 
   const choose = (chapter: CityChapter) => {
     onGoTo(chapter);
@@ -184,10 +136,10 @@ export function ItineraryDrawer({
         <header className="drawer__header">
           <div>
             <h2 id="drawer-title" className="drawer__title">
-              Passport &amp; Budget
+              Your Passport
             </h2>
             <p className="drawer__subtitle">
-              {city.name} draft · {picked} of {TOTAL_SELECTIONS} stamped
+              {city.name} draft · {picked} of {TOTAL_SELECTIONS} chosen
             </p>
           </div>
           <button
@@ -202,31 +154,13 @@ export function ItineraryDrawer({
         </header>
 
         <div className="drawer__body">
-          <section className="drawer__section" aria-labelledby="drawer-cost">
-            <h3 id="drawer-cost" className="drawer__section-title">
-              Cost snapshot
-            </h3>
-            <Meter
-              label="Transit · per person, round trip"
-              value={budget.transitPP}
-              cap={BUDGET.transitPP}
-              note={
-                budget.transitTotal === null
-                  ? 'Pick Eurostar or the direct flight.'
-                  : `${formatUSD(budget.transitTotal)} for all three · ${transit?.priceRangeLabel ?? ''}`
-              }
-            />
-            <Meter
-              label="Hotel · 1 night, total for 3"
-              value={budget.hotelTotal}
-              cap={BUDGET.hotelTotal}
-              note={
-                hotel
-                  ? `${hotel.priceRangeLabel} · ${formatUSD(Math.round(hotel.estimatedTotalUSD / BUDGET.party))} each`
-                  : 'Pick a suite that sleeps three.'
-              }
-            />
-          </section>
+          <blockquote className="concierge-note">
+            <p>
+              Everything’s handled by Christian — just choose what feels right for you, Mal &amp;
+              Jenna. Leave open hours to wander and shop.
+            </p>
+            <cite>Christmas 2026 · March 12–13, 2027</cite>
+          </blockquote>
 
           <div className="drawer__map">
             <CityMap
@@ -252,7 +186,7 @@ export function ItineraryDrawer({
                 name={transit ? `${transit.carrier} · ${transit.mode === 'plane' ? 'Flight' : 'Rail'}` : null}
                 emptyPrompt="Choose train or plane"
                 detail={transit ? `${transit.outboundDepart} → ${transit.outboundArrive}` : undefined}
-                price={transit ? `${formatUSD(transit.estimatedPricePP)} pp` : undefined}
+                badge={transit?.duration.replace(/\s*direct$/i, '')}
                 thumb={transit?.image.src}
                 icon={<TransitIcon />}
                 onChoose={() => choose('journey')}
@@ -262,7 +196,7 @@ export function ItineraryDrawer({
                 name={hotel?.name ?? null}
                 emptyPrompt="Choose your suite"
                 detail={hotel?.suiteConfigName}
-                price={hotel ? formatUSD(hotel.estimatedTotalUSD) : undefined}
+                badge={hotel?.neighborhood}
                 thumb={hotel?.gallery[0]?.src}
                 icon={<BedDouble />}
                 onChoose={() => choose('suite')}
@@ -272,30 +206,40 @@ export function ItineraryDrawer({
                 name={dinner?.name ?? null}
                 emptyPrompt="Book Friday’s table"
                 detail={dinner ? `${seatingTime ?? 'Time TBC'} · ${dinner.neighborhood}` : undefined}
-                price={dinner ? `~${formatUSD(dinner.estimatedPP)} pp` : undefined}
+                badge={seatingTime ?? undefined}
                 thumb={dinner?.gallery[0]?.src}
                 icon={<UtensilsCrossed />}
                 onChoose={() => choose('dinner')}
               />
-              {EXPERIENCE_SLOTS.map((slot) => {
-                const exp = experiences.find((e) => e.slot === slot) ?? null;
-                return (
-                  <SelectionRow
-                    key={slot}
-                    kind={`04 · ${SLOT_LABEL[slot]}`}
-                    name={exp?.name ?? null}
-                    emptyPrompt="Open — add a moment"
-                    detail={exp ? `${exp.duration} · ${exp.neighborhood}` : undefined}
-                    price={exp ? (exp.estimatedPP > 0 ? `~${formatUSD(exp.estimatedPP)} pp` : 'Free') : undefined}
-                    thumb={exp?.gallery[0]?.src}
-                    icon={<Sparkles />}
-                    onChoose={() => choose('moments')}
-                  />
-                );
-              })}
+              {experiences.map((exp, idx) => (
+                <SelectionRow
+                  key={exp.id}
+                  kind={`04 · Highlight ${idx + 1}`}
+                  name={exp.name}
+                  emptyPrompt="Open — add a moment"
+                  detail={`${exp.slotLabel} · ${exp.neighborhood}`}
+                  badge={exp.duration}
+                  thumb={exp.gallery[0]?.src}
+                  icon={<Sparkles />}
+                  onChoose={() => choose('moments')}
+                />
+              ))}
+              {experiences.length < MAX_EXPERIENCES && (
+                <SelectionRow
+                  kind={`04 · Highlight ${experiences.length + 1} (optional)`}
+                  name={null}
+                  emptyPrompt={
+                    experiences.length === 0
+                      ? 'Add 1 or 2 relaxed highlights'
+                      : 'Add a 2nd highlight — or keep open to shop'
+                  }
+                  icon={<Sparkles />}
+                  onChoose={() => choose('moments')}
+                />
+              )}
             </ul>
             {missing.length > 0 && (
-              <p className="selection-list__empty">Still to stamp: {missing.join(', ')}.</p>
+              <p className="selection-list__empty">Still to choose: {missing.join(', ')}.</p>
             )}
           </section>
 
@@ -308,11 +252,11 @@ export function ItineraryDrawer({
 
         <footer className="drawer__footer">
           <button type="button" className="btn btn--primary btn--block btn--lg" onClick={onPreview}>
-            Preview Boarding Pass
+            Watch Film &amp; Boarding Pass
             <ArrowRight aria-hidden="true" />
           </button>
           <p className="drawer__footer-note">
-            Est. {formatUSD(budget.grandTotal)} for three · the other city’s draft is saved too.
+            Both London &amp; Paris drafts save automatically on this iPad.
           </p>
         </footer>
       </aside>

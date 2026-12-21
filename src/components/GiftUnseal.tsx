@@ -18,8 +18,14 @@ const prefersReducedMotion = (): boolean =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const DAD_LEAD =
-  'Merry Christmas, Brittany — no school runs, no bedtime negotiations, no Oliver, Luca, or Finn. Dad’s on full boy duty. Grab Mal & Jenna for 30 hours in London or Paris, March 12–13, 2027.';
+const STATE_CLASS: Record<Stage, string> = {
+  sealed: '',
+  cracking: 'is-cracking',
+  opening: 'is-opened',
+  sinking: 'is-opened is-reading',
+  letter: 'is-opened is-reading',
+  leaving: 'is-opened is-reading is-leaving',
+};
 
 export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProps) {
   const [stage, setStage] = useState<Stage>(alreadyOpened ? 'letter' : 'sealed');
@@ -61,16 +67,7 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
     continueOn();
   };
 
-  const STATE_CLASS: Record<Stage, string> = {
-    sealed: '',
-    cracking: 'is-cracking',
-    opening: 'is-opened',
-    sinking: 'is-opened is-reading',
-    letter: 'is-opened is-reading',
-    leaving: 'is-opened is-reading is-leaving',
-  };
   const stateClass = STATE_CLASS[stage];
-
   const showLetter = stage === 'letter' || stage === 'leaving';
 
   return (
@@ -117,7 +114,7 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
                 type="button"
                 className="wax-seal"
                 onClick={breakSeal}
-                aria-label="Break the wax seal and open Dad’s Christmas letter"
+                aria-label="Break the wax seal and open Christian’s Christmas letter"
                 disabled={stage !== 'sealed'}
               >
                 <span className="wax-seal__halo" aria-hidden="true" />
@@ -137,14 +134,18 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
             ref={letterRef}
             tabIndex={-1}
             aria-labelledby="letter-heading"
-            style={{ paddingBlock: 'clamp(1.5rem, 3.2vh, 2.5rem)' }}
+            style={{ paddingBlock: 'clamp(1.35rem, 2.8vh, 2.25rem)' }}
           >
             <span className="letter__fold" aria-hidden="true" />
             <span className="letter__fold" aria-hidden="true" />
 
-            <header className="letter__head" style={{ marginBottom: '1rem' }}>
+            <header className="letter__head" style={{ marginBottom: '0.85rem' }}>
               <div>
-                <span className="letter__monogram" aria-hidden="true" style={{ width: 44, height: 44, fontSize: '1.45rem', marginBottom: '0.5rem' }}>
+                <span
+                  className="letter__monogram"
+                  aria-hidden="true"
+                  style={{ width: 42, height: 42, fontSize: '1.4rem', marginBottom: '0.45rem' }}
+                >
                   B
                 </span>
               </div>
@@ -154,38 +155,43 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
               </h1>
             </header>
 
-            <p className="letter__salutation" style={{ marginBottom: '0.75rem' }}>{note.salutation}</p>
-            <div className="letter__body" style={{ gap: '0.75rem' }}>
-              <p>{DAD_LEAD}</p>
+            <p className="letter__salutation" style={{ marginBottom: '0.65rem' }}>
+              {note.salutation}
+            </p>
+            <div className="letter__body" style={{ gap: '0.65rem' }}>
               <p>
-                You choose the city, the journey, the boutique suite, the Friday-night table and every
-                unhurried hour in between — the itinerary is entirely yours.
+                Merry Christmas, my love — no school runs, no bedtime negotiations, no Oliver, Luca,
+                or Finn. I’ve got the boys completely covered at home. Grab Mal &amp; Jenna for 30
+                unhurried hours in London or Paris, March 12–13, 2027.
+              </p>
+              <p>
+                You choose the city, the journey, the boutique suite, Friday’s dinner table, and one
+                or two favourite moments — with plenty of open time left to wander and shop.
               </p>
             </div>
 
-            <dl className="letter__details" style={{ margin: '1rem 0' }}>
-              <div className="letter__detail" style={{ paddingBlock: '0.65rem' }}>
+            <dl className="letter__details" style={{ margin: '0.9rem 0' }}>
+              <div className="letter__detail" style={{ paddingBlock: '0.6rem' }}>
                 <dt className="letter__detail-label">Travellers</dt>
                 <dd className="letter__detail-value">Brittany · Mal · Jenna</dd>
               </div>
-              <div className="letter__detail" style={{ paddingBlock: '0.65rem' }}>
+              <div className="letter__detail" style={{ paddingBlock: '0.6rem' }}>
                 <dt className="letter__detail-label">Dates</dt>
                 <dd className="letter__detail-value">Fri 12 – Sat 13 March</dd>
               </div>
-              <div className="letter__detail" style={{ paddingBlock: '0.65rem' }}>
+              <div className="letter__detail" style={{ paddingBlock: '0.6rem' }}>
                 <dt className="letter__detail-label">Destination</dt>
                 <dd className="letter__detail-value">London or Paris</dd>
               </div>
             </dl>
 
-            <p className="letter__signoff" style={{ marginTop: '0.75rem' }}>
+            <p className="letter__signoff" style={{ marginTop: '0.65rem' }}>
               {note.signOff}
-              <br />— Dad
             </p>
 
-            <div className="letter__actions" style={{ marginTop: '1.25rem' }}>
+            <div className="letter__actions" style={{ marginTop: '1.15rem' }}>
               <button type="button" className="btn btn--primary btn--lg" onClick={continueOn}>
-                Choose our city
+                Choose your city
                 <ArrowRight aria-hidden="true" />
               </button>
             </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Clock, TrainFront, Plane, Stamp } from 'lucide-react';
+import { ArrowRight, Clock, Plane, Sparkles, Stamp, TrainFront } from 'lucide-react';
 import { CITY_LIST, TRIP_META } from '../data';
 import type { CityData, CityId } from '../data';
 import { TOTAL_SELECTIONS, countSelections, type CityDraft } from '../state/useTripStore';
@@ -15,8 +15,7 @@ const shortZone = (city: CityData): string =>
 const transitTeaser = (city: CityData) => {
   const train = city.transitOptions.find((t) => t.mode === 'train');
   const plane = city.transitOptions.find((t) => t.mode === 'plane');
-  const from = Math.min(...city.transitOptions.map((t) => t.estimatedPricePP));
-  return { train, plane, from };
+  return { train, plane };
 };
 
 const durationShort = (d: string): string => d.replace(/\s*direct$/i, '');
@@ -37,8 +36,9 @@ export function CityGateway({ drafts, onEnter }: CityGatewayProps) {
 
       <div className="gateway__panels">
         {CITY_LIST.map((city) => {
-          const { train, plane, from } = transitTeaser(city);
+          const { train, plane } = transitTeaser(city);
           const picked = countSelections(drafts[city.id]);
+          const weekendLead = city.weekendHighlights[0];
           const stateClass =
             focused === null ? '' : focused === city.id ? ' is-expanded' : ' is-dimmed';
           return (
@@ -88,11 +88,16 @@ export function CityGateway({ drafts, onEnter }: CityGatewayProps) {
                       Fly {durationShort(plane.duration)}
                     </li>
                   )}
-                  <li>From ${from} pp RT</li>
+                  {weekendLead && (
+                    <li>
+                      <Sparkles aria-hidden="true" />
+                      Mar 12–13: {weekendLead.title}
+                    </li>
+                  )}
                   {picked > 0 && (
                     <li>
                       <Stamp aria-hidden="true" />
-                      {picked}/{TOTAL_SELECTIONS} stamped
+                      {picked}/{TOTAL_SELECTIONS} chosen
                     </li>
                   )}
                 </ul>

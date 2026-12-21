@@ -4,8 +4,8 @@ export type TransitMode = 'train' | 'plane';
 
 export type ExperienceSlot =
   | 'friday-afternoon'
-  | 'friday-nightcap'
-  | 'saturday-morning';
+  | 'saturday-morning'
+  | 'flexible';
 
 export interface MediaAsset {
   src: string;
@@ -21,6 +21,20 @@ export interface MapPoint {
   neighborhood: string;
 }
 
+export interface ReviewHighlight {
+  quote: string;
+  source: string;
+}
+
+export interface WeekendEvent {
+  id: string;
+  title: string;
+  timing: string;
+  venue: string;
+  note: string;
+  googleMapsUrl?: string;
+}
+
 export interface TransitOption {
   id: string;
   mode: TransitMode;
@@ -34,8 +48,9 @@ export interface TransitOption {
   returnDepart: string;
   returnArrive: string;
   duration: string;
+  /** Internal guardrail only — never rendered in UI */
   estimatedPricePP: number;
-  priceRangeLabel: string;
+  priceRangeLabel?: string;
   arrivalAdvantage: string;
   earlyFridayLunch: boolean;
   highlights: string[];
@@ -51,8 +66,13 @@ export interface HotelOption {
   address: string;
   suiteConfigName: string;
   bedSetup: string;
+  /** Internal guardrail only — never rendered in UI */
   estimatedTotalUSD: number;
-  priceRangeLabel: string;
+  priceRangeLabel?: string;
+  rating: number;
+  reviewCount: string;
+  reviewHighlight: ReviewHighlight;
+  googleMapsUrl: string;
   tagline: string;
   description: string;
   conciergeNote: string;
@@ -76,7 +96,12 @@ export interface DinnerOption {
   address: string;
   isBrittanyPick?: boolean;
   vibeTag: string;
+  /** Internal guardrail only — never rendered in UI */
   estimatedPP: number;
+  rating: number;
+  reviewCount: string;
+  reviewHighlight: ReviewHighlight;
+  googleMapsUrl: string;
   tagline: string;
   description: string;
   conciergeNote: string;
@@ -94,10 +119,16 @@ export interface ExperienceOption {
   name: string;
   slot: ExperienceSlot;
   slotLabel: string;
+  isWeekendSpecial?: boolean;
   neighborhood: string;
   address: string;
   duration: string;
+  /** Internal guardrail only — never rendered in UI */
   estimatedPP: number;
+  rating: number;
+  reviewCount: string;
+  reviewHighlight: ReviewHighlight;
+  googleMapsUrl: string;
   tagline: string;
   description: string;
   conciergeNote: string;
@@ -124,4 +155,6 @@ export interface CityData {
   hotels: HotelOption[];
   dinners: DinnerOption[];
   experiences: ExperienceOption[];
+  weekendHighlights: WeekendEvent[];
+  shoppingStreets: string[];
 }

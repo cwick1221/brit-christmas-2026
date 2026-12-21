@@ -21,6 +21,7 @@ export interface ItinerarySlotItem {
   subtitle?: string;
   neighborhood?: string;
   address?: string;
+  googleMapsUrl?: string;
   note: string;
   category: ItineraryCategory;
   duration?: string;
@@ -56,6 +57,10 @@ function extractTimeOnly(label: string, fallback: string): string {
   return match ? match[1] : fallback;
 }
 
+function makeMapsSearchUrl(query: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
 export function buildItinerary(
   cityData: CityData,
   transit: TransitOption | null,
@@ -70,9 +75,30 @@ export function buildItinerary(
   const isPlane = transit?.mode === 'plane';
   const hasEarlyLunch = Boolean(transit?.earlyFridayLunch);
 
-  const fridayAfternoon = experiences.find((e) => e.slot === 'friday-afternoon') ?? null;
-  const fridayNightcap = experiences.find((e) => e.slot === 'friday-nightcap') ?? null;
-  const saturdayMorning = experiences.find((e) => e.slot === 'saturday-morning') ?? null;
+  // Distribute 0, 1, or 2 relaxed experiences cleanly across Friday afternoon & Saturday morning
+  const fridayExperiences = experiences.filter((e) => e.slot === 'friday-afternoon');
+  const saturdayExperiences = experiences.filter((e) => e.slot === 'saturday-morning');
+  const flexibleExperiences = experiences.filter((e) => e.slot === 'flexible');
+
+  for (const exp of flexibleExperiences) {
+    if (fridayExperiences.length === 0) {
+      fridayExperiences.push(exp);
+    } else if (saturdayExperiences.length === 0) {
+      saturdayExperiences.push(exp);
+    } else {
+      fridayExperiences.push(exp);
+    }
+  }
+
+  const streets =
+    cityData.shoppingStreets && cityData.shoppingStreets.length > 0
+      ? cityData.shoppingStreets
+      : isLondon
+        ? ['Marylebone High Street', 'Liberty London & Carnaby', 'Mount Street & Mayfair', 'Chiltern Street']
+        : ['Rue des Francs-Bourgeois & Le Marais', 'Palais-Royal & Rue Saint-Honoré', 'Rue des Martyrs (SoPi)', 'Saint-Germain-des-Prés & Le Bon Marché'];
+
+  const fridayStreets = streets.slice(0, 2);
+  const saturdayStreets = streets.slice(2, 4).length > 0 ? streets.slice(2, 4) : streets.slice(0, 2);
 
   const hotelName = hotel ? hotel.name : `Your ${cityData.name} Boutique Suite`;
   const hotelHood = hotel ? hotel.neighborhood : isLondon ? 'Marylebone / Soho' : 'Le Marais / Right Bank';
@@ -83,9 +109,10 @@ export function buildItinerary(
     dinner?.seatingTimes[0] ||
     '20:15';
   const dinnerMins = parseClockMinutes(resolvedSeating, 20 * 60 + 15);
-  const aperitifTime = formatClockMinutes(Math.max(18 * 60, dinnerMins - 45));
-  const nightcapTime = formatClockMinutes(Math.min(23 * 60 + 15, dinnerMins + 125));
+  const aperitifTime = formatClockMinutes(Math.max(18 * 60 + 15, dinnerMins - 45));
+  const nightcapTime = formatClockMinutes(Math.min(23 * 60, dinnerMins + 125));
 
+  // ---------------- FRIDAY MARCH 12, 2027 ----------------
   const fridayItems: ItinerarySlotItem[] = [];
 
   // 1. Morning departure from Amsterdam
@@ -101,11 +128,12 @@ export function buildItinerary(
       title: `Amsterdam Send-Off · ${transit.departureTerminal}`,
       subtitle: 'Brittany, Mal & Jenna assemble',
       neighborhood: 'Amsterdam',
+      googleMapsUrl: makeMapsSearchUrl(`${transit.departureTerminal}, Amsterdam`),
       note: isPlane
-        ? 'Hand over the keys to Dad (Oliver, Luca & Finn are officially on boy-weekend duty). Breeze through Schiphol security with coffees in hand.'
+        ? 'Kiss Christian, Oliver, Luca & Finn goodbye — Christian has full weekend duty covered. Grab coffees and glide through Schiphol.'
         : isLondon
-          ? 'Wave goodbye to Dad and the boys, clear Eurostar border control at Amsterdam Centraal, and pick up coffees and pastries for the carriage.'
-          : 'No airport queues — leave Dad with Oliver, Luca & Finn and stroll right onto the Eurostar platform with croissants and espressos.',
+          ? 'Wave goodbye to Christian and the boys, clear Eurostar border control at Amsterdam Centraal, and pick up coffees and pastries for the carriage.'
+          : 'Leave Christian holding down the fort with Oliver, Luca & Finn, and stroll straight onto the Eurostar platform with croissants and espressos.',
       category: 'travel',
     });
 
@@ -115,6 +143,7 @@ export function buildItinerary(
       timeZone: homeTz,
       title: `${transit.carrier} to ${cityData.name}`,
       subtitle: `${transit.departureTerminal} → ${transit.arrivalTerminal} (${transit.duration})`,
+      googleMapsUrl: makeMapsSearchUrl(`${transit.arrivalTerminal}, ${cityData.name}`),
       note: isLondon
         ? `Arrives ${transit.outboundArrive}. ${transit.arrivalAdvantage} Bonus: London GMT gives you an extra clock hour back on arrival.`
         : `Arrives ${transit.outboundArrive} (same CET time zone as Amsterdam). ${transit.arrivalAdvantage}`,
@@ -127,12 +156,12 @@ export function buildItinerary(
       id: 'fri-transit-placeholder',
       time: '10:15',
       timeZone: homeTz,
-      title: `Mid-Morning Departure from Amsterdam`,
-      subtitle: `Direct to ${cityData.name} — choose Train or Flight in Chapter 01`,
+      title: 'Mid-Morning Departure from Amsterdam',
+      subtitle: `Direct to ${cityData.name} — choose Train or Flight in Step 01`,
       neighborhood: 'Amsterdam',
       note: isLondon
-        ? 'Leave Dad in charge of Oliver, Luca & Finn and cross the Channel — London GMT winds clocks back 1 hour on arrival.'
-        : 'Leave Dad in charge of Oliver, Luca & Finn and head south to Paris — same time zone as Amsterdam.',
+        ? 'Christian has Oliver, Luca & Finn completely covered — cross the Channel and enjoy the extra GMT clock hour on arrival.'
+        : 'Christian has Oliver, Luca & Finn completely covered — head south to Paris on the exact same clock as Amsterdam.',
       category: 'travel',
     });
   }
@@ -158,11 +187,12 @@ export function buildItinerary(
     subtitle: hotel ? `${hotel.suiteConfigName} · ${hotel.bedSetup}` : 'Drop weekenders & slip into escape mode',
     neighborhood: hotelHood,
     address: hotel?.address,
+    googleMapsUrl: hotel?.googleMapsUrl,
     note: hotel
       ? hasEarlyLunch
-        ? `Drop weekenders with the concierge (early check-in if ready), admire the ${hotel.brandVibe.toLowerCase()} interiors, and head straight out for lunch.`
-        : `${hotel.walkNote} Unpack weekenders into ${hotel.suiteConfigName} and toast the first hour in ${cityData.name}.`
-      : `Drop bags at your chosen boutique hotel in ${cityData.name} and kick off the 30-hour escape.`,
+        ? `Drop weekenders with the concierge (early check-in if ready), admire the ${hotel.brandVibe.toLowerCase()} interiors, and step right out for lunch.`
+        : `${hotel.walkNote} Unpack weekenders into ${hotel.suiteConfigName} and toast your first hour in ${cityData.name}.`
+      : `Drop bags at your chosen boutique hotel in ${cityData.name} and kick off 30 unhurried hours.`,
     category: 'hotel',
     isHighlight: Boolean(hotel),
   });
@@ -178,8 +208,9 @@ export function buildItinerary(
         : 'Sidewalk Café Welcome Lunch in Paris',
       subtitle: 'Early-flight bonus — before-noon arrival reward',
       neighborhood: hotelHood,
+      googleMapsUrl: makeMapsSearchUrl(`${hotelHood}, ${cityData.name}`),
       note: isLondon
-        ? `Because the KLM Cityhopper flight lands at 10:25 GMT, you score a celebratory Friday lunch around ${hotelHood} — crisp white wine, sharing plates, and zero school-run talk.`
+        ? `Landing at 10:25 GMT unlocks a celebratory Friday lunch around ${hotelHood} — crisp white wine, sharing plates, and zero school-run talk.`
         : `Landing at 11:20 CET unlocks an unhurried Parisian lunch on a sunny terrace near ${hotelHood} — chilled Sancerre, warm baguette, and a toast to 30 kid-free hours.`,
       category: 'dining',
       duration: '1h 30m',
@@ -187,54 +218,119 @@ export function buildItinerary(
     });
   }
 
-  // 4. Friday Afternoon Experience
-  const afternoonStart = hasEarlyLunch
+  // 4. Friday Afternoon — Relaxed Picks + Generous Unhurried Boutique Shopping & Wandering
+  const afternoonAnchor = hasEarlyLunch
     ? isLondon
-      ? '14:30'
-      : '14:45'
+      ? '14:15'
+      : '14:30'
     : isLondon
-      ? '15:15'
+      ? '15:00'
       : '14:45';
 
-  if (fridayAfternoon) {
+  if (fridayExperiences.length === 0) {
     fridayItems.push({
-      id: 'fri-afternoon-experience',
-      time: afternoonStart,
+      id: 'fri-boutique-shopping',
+      time: afternoonAnchor,
       timeZone: localTz,
-      title: fridayAfternoon.name,
-      subtitle: `${fridayAfternoon.slotLabel} · ${fridayAfternoon.duration}`,
-      neighborhood: fridayAfternoon.neighborhood,
-      address: fridayAfternoon.address,
-      note: `${fridayAfternoon.tagline} ${fridayAfternoon.conciergeNote}`,
+      title: 'Unhurried Boutique Shopping & Wandering',
+      subtitle: fridayStreets.join(' · '),
+      neighborhood: fridayStreets[0],
+      googleMapsUrl: makeMapsSearchUrl(`${fridayStreets[0]}, ${cityData.name}`),
+      note: isLondon
+        ? `Zero timetable pressure: browse independent boutiques, perfumers, homeware shops, and bookshops along ${fridayStreets.join(' and ')} with an afternoon flat white or glass of fizz along the way.`
+        : `Pure Parisian drift: linger in independent boutiques, apothecaries, and sunlit courtyards along ${fridayStreets.join(' and ')} with nowhere you have to rush.`,
+      category: 'leisure',
+      duration: '2h 45m',
+    });
+  } else if (fridayExperiences.length === 1) {
+    const exp = fridayExperiences[0];
+    fridayItems.push({
+      id: `fri-exp-${exp.id}`,
+      time: afternoonAnchor,
+      timeZone: localTz,
+      title: exp.name,
+      subtitle: `${exp.slotLabel} · ${exp.duration}`,
+      neighborhood: exp.neighborhood,
+      address: exp.address,
+      googleMapsUrl: exp.googleMapsUrl,
+      note: `${exp.tagline} ${exp.conciergeNote}`,
       category: 'experience',
-      duration: fridayAfternoon.duration,
+      duration: exp.duration,
       isHighlight: true,
     });
-  } else {
+
+    const shopStart = formatClockMinutes(
+      Math.min(16 * 60 + 45, parseClockMinutes(afternoonAnchor, 14 * 60 + 30) + 105)
+    );
     fridayItems.push({
-      id: 'fri-afternoon-leisure',
-      time: afternoonStart,
+      id: 'fri-boutique-shopping',
+      time: shopStart,
       timeZone: localTz,
-      title: isLondon ? 'Unscheduled Boutique Drift' : 'Right Bank Galleries & Concept Stores',
-      subtitle: 'Open Friday afternoon slot — add a Moment in Chapter 04',
-      neighborhood: hotelHood,
-      note: isLondon
-        ? 'Stroll independent bookshops, flower stalls, and design boutiques at your own unhurried pace.'
-        : 'Wander courtyards, perfume houses, and patisserie windows with nowhere you have to be.',
+      title: 'Unhurried Boutique Shopping & Wandering',
+      subtitle: fridayStreets.join(' · '),
+      neighborhood: fridayStreets[0],
+      googleMapsUrl: makeMapsSearchUrl(`${fridayStreets[0]}, ${cityData.name}`),
+      note: `Built-in breathing room after ${exp.name}: meander through ${fridayStreets.join(' and ')} for window-shopping, coffee, and effortless browsing before heading back to dress for dinner.`,
       category: 'leisure',
+      duration: '1h 15m',
+    });
+  } else {
+    const [firstExp, secondExp] = fridayExperiences;
+    fridayItems.push({
+      id: `fri-exp-${firstExp.id}`,
+      time: afternoonAnchor,
+      timeZone: localTz,
+      title: firstExp.name,
+      subtitle: `${firstExp.slotLabel} · ${firstExp.duration}`,
+      neighborhood: firstExp.neighborhood,
+      address: firstExp.address,
+      googleMapsUrl: firstExp.googleMapsUrl,
+      note: `${firstExp.tagline} ${firstExp.conciergeNote}`,
+      category: 'experience',
+      duration: firstExp.duration,
+      isHighlight: true,
+    });
+
+    fridayItems.push({
+      id: 'fri-boutique-shopping',
+      time: '16:00',
+      timeZone: localTz,
+      title: 'Unhurried Boutique Shopping & Wandering',
+      subtitle: fridayStreets[0],
+      neighborhood: fridayStreets[0],
+      googleMapsUrl: makeMapsSearchUrl(`${fridayStreets[0]}, ${cityData.name}`),
+      note: `Take the scenic route along ${fridayStreets.join(' and ')} — pop into favourite boutiques on the walk between stops.`,
+      category: 'leisure',
+      duration: '45m',
+    });
+
+    fridayItems.push({
+      id: `fri-exp-${secondExp.id}`,
+      time: '16:45',
+      timeZone: localTz,
+      title: secondExp.name,
+      subtitle: `${secondExp.slotLabel} · ${secondExp.duration}`,
+      neighborhood: secondExp.neighborhood,
+      address: secondExp.address,
+      googleMapsUrl: secondExp.googleMapsUrl,
+      note: `${secondExp.tagline} ${secondExp.conciergeNote}`,
+      category: 'experience',
+      duration: secondExp.duration,
+      isHighlight: true,
     });
   }
 
-  // 5. Suite Refresh & Champagne before evening
-  const refreshTime = formatClockMinutes(Math.min(18 * 60, dinnerMins - 105));
+  // 5. Suite Refresh & Golden-Hour Bubbles
+  const refreshTime = formatClockMinutes(Math.min(18 * 60 + 15, Math.max(17 * 60 + 45, dinnerMins - 105)));
   fridayItems.push({
     id: 'fri-suite-refresh',
     time: refreshTime,
     timeZone: localTz,
-    title: hasEarlyLunch ? `Suite Check-In & Golden-Hour Bubbles` : 'Golden-Hour Freshen Up',
+    title: hasEarlyLunch ? 'Suite Check-In & Golden-Hour Bubbles' : 'Golden-Hour Freshen Up',
     subtitle: hotel ? `${hotel.name} · ${hotel.suiteConfigName}` : 'Dress for Friday night',
     neighborhood: hotelHood,
-    note: 'Pop a chilled bottle, swap into evening shoes, and check in with a quick photo from Dad showing Oliver, Luca & Finn mid-pizza night.',
+    googleMapsUrl: hotel?.googleMapsUrl,
+    note: 'Pop a chilled bottle, swap into evening shoes, and smile at a quick photo from Christian showing Oliver, Luca & Finn mid-pizza night.',
     category: 'hotel',
   });
 
@@ -247,6 +343,7 @@ export function buildItinerary(
       title: 'Pre-Dinner Aperitif',
       subtitle: `Near ${dinner.name} · ${dinner.neighborhood}`,
       neighborhood: dinner.neighborhood,
+      googleMapsUrl: dinner.googleMapsUrl,
       note: dinner.aperitifPairing,
       category: 'dining',
       duration: '45m',
@@ -265,6 +362,7 @@ export function buildItinerary(
       subtitle: `${dinner.cuisine} · Table for 3 at ${resolvedSeating} ${localTz}`,
       neighborhood: dinner.neighborhood,
       address: dinner.address,
+      googleMapsUrl: dinner.googleMapsUrl,
       note: `${dinner.tagline}${topDishes ? ` Order: ${topDishes}.` : ''} ${dinner.bookingTip}`,
       category: 'dining',
       duration: '2h',
@@ -276,57 +374,26 @@ export function buildItinerary(
       time: resolvedSeating,
       timeZone: localTz,
       title: `Friday Night Feast in ${cityData.name}`,
-      subtitle: 'Table for 3 — pick your restaurant in Chapter 03',
-      neighborhood: isLondon ? 'Soho / Central London' : 'Le Marais / 11e',
+      subtitle: 'Table for 3 — pick your restaurant in Step 03',
+      neighborhood: isLondon ? 'Soho / Mayfair' : 'Le Marais / 11e',
       note: isLondon
         ? 'Tip: Hoppers in Soho is already starred as Brittany’s Pick if Sri Lankan hoppers and spiced cocktails are calling.'
-        : 'Choose from our five curated Friday-night Parisian tables in Chapter 03.',
+        : 'Choose from our five curated Friday-night Parisian tables in Step 03.',
       category: 'dining',
     });
   }
 
-  // 7. Friday Nightcap
-  if (fridayNightcap) {
-    const isTheatre = /theatre|west end|curtain/i.test(
-      `${fridayNightcap.id} ${fridayNightcap.name}`
-    );
-    fridayItems.push({
-      id: 'fri-nightcap',
-      time: isTheatre ? '19:30' : nightcapTime,
-      timeZone: localTz,
-      title: fridayNightcap.name,
-      subtitle: isTheatre
-        ? `${fridayNightcap.slotLabel} · Curtain timing (pair with pre- or post-theatre dining)`
-        : `${fridayNightcap.slotLabel} · ${fridayNightcap.duration}`,
-      neighborhood: fridayNightcap.neighborhood,
-      address: fridayNightcap.address,
-      note: `${fridayNightcap.tagline} ${fridayNightcap.conciergeNote}`,
-      category: 'experience',
-      duration: fridayNightcap.duration,
-      isHighlight: true,
-    });
-  } else {
-    fridayItems.push({
-      id: 'fri-nightcap-leisure',
-      time: nightcapTime,
-      timeZone: localTz,
-      title: `Fireside Nightcap · ${hotelName}`,
-      subtitle: 'One last glass before silk sheets',
-      neighborhood: hotelHood,
-      note: 'Drift back to the hotel parlour for a digestif or herbal tea — knowing tomorrow morning has zero alarms.',
-      category: 'leisure',
-    });
-  }
-
-  // Sort Friday chronologically if theatre was selected earlier than late dinner
-  fridayItems.sort((a, b) => {
-    const tzAdjust = (item: ItinerarySlotItem) => {
-      const mins = parseClockMinutes(item.time, 0);
-      // Convert CET Amsterdam morning slots into local time for accurate chronological ordering
-      if (isLondon && item.timeZone === 'CET') return mins - 60;
-      return mins;
-    };
-    return tzAdjust(a) - tzAdjust(b);
+  // 7. Relaxed Fireside Nightcap (zero rushed late-night schedule)
+  fridayItems.push({
+    id: 'fri-nightcap-leisure',
+    time: nightcapTime,
+    timeZone: localTz,
+    title: `Unhurried Nightcap · ${hotelName}`,
+    subtitle: 'One last glass before silk sheets',
+    neighborhood: hotelHood,
+    googleMapsUrl: hotel?.googleMapsUrl,
+    note: 'Drift back to the hotel parlour for a digestif, martini, or chamomile tea — knowing tomorrow morning has zero alarms and zero school runs.',
+    category: 'leisure',
   });
 
   // ---------------- SATURDAY MARCH 13, 2027 ----------------
@@ -339,36 +406,98 @@ export function buildItinerary(
     title: isLondon ? 'Slow Morning, Tea & Pastries' : 'Café Crème & Warm Croissants',
     subtitle: `${hotelName} · Zero 6:45 AM wake-ups`,
     neighborhood: hotelHood,
-    note: 'Coffee in robes, catching up on Friday night’s highlights, and leisurely packing weekenders before leaving bags with reception.',
+    googleMapsUrl: hotel?.googleMapsUrl,
+    note: 'Coffee in robes, recapping Friday night with Mal & Jenna, and packing weekenders at leisure before leaving bags with reception.',
     category: 'hotel',
   });
 
-  if (saturdayMorning) {
+  if (saturdayExperiences.length === 0) {
     saturdayItems.push({
-      id: 'sat-morning-experience',
-      time: '10:15',
+      id: 'sat-boutique-shopping',
+      time: '10:00',
       timeZone: localTz,
-      title: saturdayMorning.name,
-      subtitle: `${saturdayMorning.slotLabel} · ${saturdayMorning.duration}`,
-      neighborhood: saturdayMorning.neighborhood,
-      address: saturdayMorning.address,
-      note: `${saturdayMorning.tagline} ${saturdayMorning.conciergeNote}`,
+      title: 'Unhurried Boutique Shopping & Wandering',
+      subtitle: saturdayStreets.join(' · '),
+      neighborhood: saturdayStreets[0],
+      googleMapsUrl: makeMapsSearchUrl(`${saturdayStreets[0]}, ${cityData.name}`),
+      note: isLondon
+        ? `A whole unhurried Saturday morning to wander ${saturdayStreets.join(' and ')} — grab cardamom buns, browse independent boutiques, and tuck a treat into your tote for Oliver, Luca & Finn.`
+        : `A blissfully unhurried Saturday morning strolling ${saturdayStreets.join(' and ')} — patisserie stop, vintage browsing, and salted-butter caramels to bring back for Christian and the boys.`,
+      category: 'leisure',
+      duration: '2h 30m',
+    });
+  } else if (saturdayExperiences.length === 1) {
+    const exp = saturdayExperiences[0];
+    saturdayItems.push({
+      id: `sat-exp-${exp.id}`,
+      time: '10:00',
+      timeZone: localTz,
+      title: exp.name,
+      subtitle: `${exp.slotLabel} · ${exp.duration}`,
+      neighborhood: exp.neighborhood,
+      address: exp.address,
+      googleMapsUrl: exp.googleMapsUrl,
+      note: `${exp.tagline} ${exp.conciergeNote}`,
       category: 'experience',
-      duration: saturdayMorning.duration,
+      duration: exp.duration,
       isHighlight: true,
     });
-  } else {
+
     saturdayItems.push({
-      id: 'sat-morning-leisure',
-      time: '10:15',
+      id: 'sat-boutique-shopping',
+      time: '11:30',
       timeZone: localTz,
-      title: isLondon ? 'Saturday Market & Bakery Walk' : 'Saturday Patisserie & Vintage Stroll',
-      subtitle: 'Open Saturday morning slot — pick a Moment in Chapter 04',
-      neighborhood: hotelHood,
-      note: isLondon
-        ? 'Pick up cardamom buns, browse antique stalls, and pick out little treats for Oliver, Luca & Finn.'
-        : 'Browse vintage treasures, pick up salted-butter caramels for the boys, and soak in Saturday morning Paris.',
+      title: 'Unhurried Boutique Shopping & Wandering',
+      subtitle: saturdayStreets.join(' · '),
+      neighborhood: saturdayStreets[0],
+      googleMapsUrl: makeMapsSearchUrl(`${saturdayStreets[0]}, ${cityData.name}`),
+      note: `Plenty of unhurried shopping time along ${saturdayStreets.join(' and ')} — pick up a little something for yourself and a sweet surprise for Oliver, Luca & Finn.`,
       category: 'leisure',
+      duration: '1h 15m',
+    });
+  } else {
+    const [firstSat, secondSat] = saturdayExperiences;
+    saturdayItems.push({
+      id: `sat-exp-${firstSat.id}`,
+      time: '09:45',
+      timeZone: localTz,
+      title: firstSat.name,
+      subtitle: `${firstSat.slotLabel} · ${firstSat.duration}`,
+      neighborhood: firstSat.neighborhood,
+      address: firstSat.address,
+      googleMapsUrl: firstSat.googleMapsUrl,
+      note: `${firstSat.tagline} ${firstSat.conciergeNote}`,
+      category: 'experience',
+      duration: firstSat.duration,
+      isHighlight: true,
+    });
+
+    saturdayItems.push({
+      id: 'sat-boutique-shopping',
+      time: '11:00',
+      timeZone: localTz,
+      title: 'Unhurried Boutique Shopping & Wandering',
+      subtitle: saturdayStreets[0],
+      neighborhood: saturdayStreets[0],
+      googleMapsUrl: makeMapsSearchUrl(`${saturdayStreets[0]}, ${cityData.name}`),
+      note: `Pause for boutique browsing and espresso along ${saturdayStreets.join(' and ')} between morning stops.`,
+      category: 'leisure',
+      duration: '45m',
+    });
+
+    saturdayItems.push({
+      id: `sat-exp-${secondSat.id}`,
+      time: '11:45',
+      timeZone: localTz,
+      title: secondSat.name,
+      subtitle: `${secondSat.slotLabel} · ${secondSat.duration}`,
+      neighborhood: secondSat.neighborhood,
+      address: secondSat.address,
+      googleMapsUrl: secondSat.googleMapsUrl,
+      note: `${secondSat.tagline} ${secondSat.conciergeNote}`,
+      category: 'experience',
+      duration: secondSat.duration,
+      isHighlight: true,
     });
   }
 
@@ -380,7 +509,8 @@ export function buildItinerary(
     title: 'Farewell Light Lunch & Bag Collection',
     subtitle: `Collect weekenders from ${hotelName}`,
     neighborhood: hotelHood,
-    note: 'One final toast to Brittany, Mal & Jenna, collect bags from the concierge, and slip souvenirs into your tote.',
+    googleMapsUrl: hotel?.googleMapsUrl,
+    note: 'One final toast to Brittany, Mal & Jenna, collect bags from the concierge, and zip shopping finds into your weekender.',
     category: 'dining',
     duration: '1h',
   });
@@ -399,6 +529,7 @@ export function buildItinerary(
       timeZone: localTz,
       title: `Transfer to ${transit.arrivalTerminal}`,
       subtitle: isPlane ? 'Airport check-in & breeze through security' : 'Station arrival & boarding',
+      googleMapsUrl: makeMapsSearchUrl(`${transit.arrivalTerminal}, ${cityData.name}`),
       note: isPlane
         ? isLondon
           ? 'London City Airport (LCY) is famously compact — quick security and an easy gate walk.'
@@ -415,7 +546,8 @@ export function buildItinerary(
       timeZone: localTz,
       title: `${transit.carrier} Home to Amsterdam`,
       subtitle: `${transit.arrivalTerminal} → ${transit.departureTerminal} (${transit.duration})`,
-      note: `Arrives Amsterdam ${transit.returnArrive}. Back home to Dad, Oliver, Luca & Finn with batteries completely recharged.`,
+      googleMapsUrl: makeMapsSearchUrl(`${transit.departureTerminal}, Amsterdam`),
+      note: `Arrives Amsterdam ${transit.returnArrive}. Back home to Christian, Oliver, Luca & Finn with batteries completely recharged.`,
       category: 'travel',
       duration: transit.duration,
       isHighlight: true,
@@ -426,8 +558,8 @@ export function buildItinerary(
       time: '15:30',
       timeZone: localTz,
       title: 'Afternoon Journey Home to Amsterdam',
-      subtitle: 'Select your return mode in Chapter 01',
-      note: 'Back in Amsterdam by early evening — right in time for hugs with Dad, Oliver, Luca & Finn.',
+      subtitle: 'Select your return mode in Step 01',
+      note: 'Back in Amsterdam by early evening — right in time for hugs with Christian, Oliver, Luca & Finn.',
       category: 'travel',
     });
   }
@@ -438,15 +570,15 @@ export function buildItinerary(
       dayLabel: 'Friday',
       dateLabel: 'March 12, 2027',
       subtitle: hasEarlyLunch
-        ? `Early Arrival · Welcome Lunch · ${cityData.name} by Night`
-        : `Midday Arrival · Afternoon Moments · ${cityData.name} by Night`,
+        ? `Early Arrival · Welcome Lunch · Unhurried ${cityData.name} & Dinner`
+        : `Midday Arrival · Boutique Strolls · ${cityData.name} by Night`,
       items: fridayItems,
     },
     {
       id: 'saturday',
       dayLabel: 'Saturday',
       dateLabel: 'March 13, 2027',
-      subtitle: 'Slow Morning · Final Indulgence · Home by Evening',
+      subtitle: 'Slow Morning · Boutiques & Highlights · Home by Evening',
       items: saturdayItems,
     },
   ];

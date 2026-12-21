@@ -34,7 +34,7 @@ export function formatItineraryText(payload: ItineraryExportPayload): string {
   lines.push('Travellers: Brittany, Mal & Jenna (Party of 3)');
   lines.push('Dates:      Friday, March 12 – Saturday, March 13, 2027');
   lines.push(`Route:      Amsterdam ↔ ${cityData.name}, ${cityData.country}`);
-  lines.push('Home Base:  Dad holding down the fort with Oliver, Luca & Finn');
+  lines.push('Home Base:  Christian holding down the fort with Oliver, Luca & Finn');
   lines.push('');
 
   lines.push('CURATED SELECTIONS');
@@ -44,7 +44,7 @@ export function formatItineraryText(payload: ItineraryExportPayload): string {
       `• Journey:  ${transit.title} (${transit.carrier}) — ${transit.outboundDepart} → ${transit.outboundArrive}`
     );
     lines.push(
-      `            Return: ${transit.returnDepart} → ${transit.returnArrive} · Est. $${transit.estimatedPricePP} pp RT (${transit.priceRangeLabel})`
+      `            Return: ${transit.returnDepart} → ${transit.returnArrive} (${transit.duration})`
     );
   } else {
     lines.push('• Journey:  Not yet selected');
@@ -54,9 +54,10 @@ export function formatItineraryText(payload: ItineraryExportPayload): string {
     lines.push(
       `• Suite:    ${hotel.name} (${hotel.neighborhood}) — ${hotel.suiteConfigName}`
     );
-    lines.push(
-      `            ${hotel.bedSetup} · Est. $${hotel.estimatedTotalUSD} total / night (${hotel.priceRangeLabel})`
-    );
+    lines.push(`            ${hotel.bedSetup} · ${hotel.address}`);
+    if (hotel.googleMapsUrl) {
+      lines.push(`            Map: ${hotel.googleMapsUrl}`);
+    }
   } else {
     lines.push('• Suite:    Not yet selected');
   }
@@ -65,11 +66,12 @@ export function formatItineraryText(payload: ItineraryExportPayload): string {
     const resolvedTime =
       seatingTime || dinner.seatingTimes[1] || dinner.seatingTimes[0] || '20:15';
     lines.push(
-      `• Dinner:   ${dinner.name}${dinner.isBrittanyPick ? " (Brittany's Pick)" : ''} · ${dinner.cuisine} · ${dinner.neighborhood}`
+      `• Dinner:   ${dinner.name}${dinner.isBrittanyPick ? " ★ Brittany's Pick" : ''} · ${dinner.cuisine} · ${dinner.neighborhood}`
     );
-    lines.push(
-      `            Friday seating at ${resolvedTime} · Est. $${dinner.estimatedPP} pp`
-    );
+    lines.push(`            Friday seating at ${resolvedTime} · ${dinner.address}`);
+    if (dinner.googleMapsUrl) {
+      lines.push(`            Map: ${dinner.googleMapsUrl}`);
+    }
   } else {
     lines.push('• Dinner:   Not yet selected');
   }
@@ -77,37 +79,33 @@ export function formatItineraryText(payload: ItineraryExportPayload): string {
   if (experiences.length > 0) {
     lines.push('• Moments:');
     for (const exp of experiences) {
-      lines.push(
-        `            – [${exp.slotLabel}] ${exp.name} (${exp.neighborhood}, est. $${exp.estimatedPP} pp)`
-      );
+      lines.push(`            – [${exp.slotLabel}] ${exp.name} (${exp.neighborhood})`);
+      if (exp.googleMapsUrl) {
+        lines.push(`              Map: ${exp.googleMapsUrl}`);
+      }
     }
   } else {
-    lines.push('• Moments:  Open itinerary');
+    lines.push('• Moments:  Completely unhurried — wandering, shopping & cafés');
   }
 
-  // Cost Snapshot
-  const transitPP = transit?.estimatedPricePP ?? 0;
-  const transitTotal = transitPP * 3;
-  const hotelTotal = hotel?.estimatedTotalUSD ?? 0;
-  const diningAndExpPP =
-    (dinner?.estimatedPP ?? 0) +
-    experiences.reduce((sum, exp) => sum + exp.estimatedPP, 0);
+  if (cityData.shoppingStreets && cityData.shoppingStreets.length > 0) {
+    lines.push('');
+    lines.push('FAVOURITE SHOPPING STREETS TO WANDER');
+    lines.push(divider);
+    lines.push(`• ${cityData.shoppingStreets.join(' · ')}`);
+  }
 
-  lines.push('');
-  lines.push('BUDGET SNAPSHOT');
-  lines.push(divider);
-  if (transit) {
-    lines.push(
-      `• Transit:  $${transitPP} pp RT ($${transitTotal} for 3) — target ≤ $300 pp`
-    );
-  }
-  if (hotel) {
-    lines.push(`• Hotel:    $${hotelTotal} total (1 night for 3) — target ≤ $700 total`);
-  }
-  if (diningAndExpPP > 0) {
-    lines.push(
-      `• Dining & Moments: ~$${diningAndExpPP} pp (~$${diningAndExpPP * 3} for 3)`
-    );
+  if (cityData.weekendHighlights && cityData.weekendHighlights.length > 0) {
+    lines.push('');
+    lines.push('HAPPENING MARCH 12–13, 2027');
+    lines.push(divider);
+    for (const ev of cityData.weekendHighlights) {
+      lines.push(`• ${ev.title} (${ev.timing}) — ${ev.venue}`);
+      lines.push(`  ${ev.note}`);
+      if (ev.googleMapsUrl) {
+        lines.push(`  Map: ${ev.googleMapsUrl}`);
+      }
+    }
   }
 
   // Day-by-Day Schedule
@@ -123,11 +121,14 @@ export function formatItineraryText(payload: ItineraryExportPayload): string {
         lines.push(`           ${item.subtitle}`);
       }
       lines.push(`           ${item.note}`);
+      if (item.googleMapsUrl && (item.category === 'hotel' || item.category === 'dining' || item.category === 'experience')) {
+        lines.push(`           Map: ${item.googleMapsUrl}`);
+      }
     }
   }
 
   lines.push('');
-  lines.push('Merry Christmas, Brittany — bags packed, boys covered. x');
+  lines.push('Merry Christmas, Brittany — bags packed, boys covered. All my love, Christian x');
 
   return lines.join('\n');
 }

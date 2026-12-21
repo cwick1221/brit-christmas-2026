@@ -22,6 +22,17 @@
   padding-bottom: calc(var(--sp-11) + var(--safe-bottom));
 }
 
+.app.has-guided-dock .app__main,
+.app[data-city] .app__main {
+  padding-bottom: calc(112px + var(--safe-bottom));
+}
+
+.chapter-stage {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 /* ---- Containers -------------------------------------------------------- */
 .container {
   width: 100%;
@@ -163,6 +174,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Curated 3-hotel magazine spread (3-col landscape, 2-col portrait, 1-col mobile) */
+.hotel-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+
 /* Feature layout: one hero card + supporting list */
 .feature-split {
   display: grid;
@@ -250,6 +268,7 @@
 /* iPad portrait 820 / small landscape */
 @media (max-width: 1023px) {
   .venue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hotel-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
   .grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-split,
@@ -259,11 +278,16 @@
   .with-aside__aside { position: static; }
 }
 
+@media (max-width: 767px) {
+  .hotel-grid-3 { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+}
+
 /* Phone fallback */
 @media (max-width: 640px) {
   :root { --nav-h: 56px; }
   .venue-grid,
   .venue-grid--2,
+  .hotel-grid-3,
   .grid--2,
   .grid--3,
   .grid--4 { grid-template-columns: minmax(0, 1fr); }

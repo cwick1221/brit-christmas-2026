@@ -1,7 +1,6 @@
 import type { MouseEvent } from 'react';
-import { Check, Plane, TrainFront, UtensilsCrossed, MapPin, Sparkles } from 'lucide-react';
+import { Check, MapPin, Plane, Sparkles, TrainFront, UtensilsCrossed } from 'lucide-react';
 import type { CityData, TransitOption } from '../data';
-import { BUDGET } from '../state/useTripStore';
 
 export interface TransitSelectorProps {
   city: CityData;
@@ -93,9 +92,9 @@ export function TransitSelector({ city, selectedId, onSelect }: TransitSelectorP
             Rails or wings to {city.name}?
           </h1>
           <p className="chapter__lede">
-            Both leave mid-morning and both land well under the ${BUDGET.transitPP} pp round-trip
-            target. The train is a four-hour salon on rails; the flight buys you a lazy Friday lunch in
-            town. {city.timeZoneNote}.
+            Both leave mid-morning so nobody is setting a dawn alarm. The train is a private salon on
+            rails right into the centre; the flight lands early enough for a long Friday lunch.{' '}
+            {city.timeZoneNote}.
           </p>
         </header>
 
@@ -103,7 +102,6 @@ export function TransitSelector({ city, selectedId, onSelect }: TransitSelectorP
           <div className="transit__grid">
             {city.transitOptions.map((t) => {
               const selected = t.id === selectedId;
-              const over = t.estimatedPricePP > BUDGET.transitPP;
               const ModeIcon = t.mode === 'plane' ? Plane : TrainFront;
               return (
                 <article
@@ -126,10 +124,10 @@ export function TransitSelector({ city, selectedId, onSelect }: TransitSelectorP
                       <p className="transit-card__subtitle">{t.subtitle}</p>
                     </div>
                     {!selected && (
-                      <div className={`transit-card__badge${over ? ' is-over' : ''}`}>
-                        <span className="transit-card__badge-value">${t.estimatedPricePP}</span>
+                      <div className="transit-card__badge">
+                        <span className="transit-card__badge-value">{t.duration.replace(/\s*direct$/i, '')}</span>
                         <span className="transit-card__badge-label">
-                          pp RT · {over ? 'over' : '≤'} ${BUDGET.transitPP}
+                          {t.mode === 'plane' ? 'direct flight' : 'centre to centre'}
                         </span>
                       </div>
                     )}
@@ -139,7 +137,7 @@ export function TransitSelector({ city, selectedId, onSelect }: TransitSelectorP
                     <span className="stamp stamp--emerald stamp--sm" aria-hidden="true">
                       <span className="stamp__inner">
                         <span className="stamp__top">{t.mode === 'plane' ? 'Fly' : 'Rail'}</span>
-                        <span className="stamp__text">Booked</span>
+                        <span className="stamp__text">Chosen</span>
                         <span className="stamp__date">12·03·27</span>
                       </span>
                     </span>
@@ -191,9 +189,9 @@ export function TransitSelector({ city, selectedId, onSelect }: TransitSelectorP
 
                   <div className="transit-card__footer">
                     <div className="transit-card__price">
-                      <span className="transit-card__price-value">${t.estimatedPricePP} pp</span>
+                      <span className="transit-card__price-value">{t.carrier}</span>
                       <span className="transit-card__price-label">
-                        {t.priceRangeLabel} · ${t.estimatedPricePP * BUDGET.party} for 3
+                        {t.mode === 'plane' ? 'Carry-on · Express arrival' : '2 bags each · No liquid limits'}
                       </span>
                     </div>
                     <button
@@ -204,10 +202,10 @@ export function TransitSelector({ city, selectedId, onSelect }: TransitSelectorP
                     >
                       {selected ? (
                         <>
-                          <Check aria-hidden="true" /> Stamped
+                          <Check aria-hidden="true" /> Chosen
                         </>
                       ) : (
-                        'Stamp this route'
+                        'Choose this route'
                       )}
                     </button>
                   </div>

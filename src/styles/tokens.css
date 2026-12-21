@@ -57,6 +57,7 @@
   --danger: var(--c-seal);
 
   --rule: rgba(23, 32, 28, 0.14);
+  --border-subtle: var(--rule);
   --rule-strong: rgba(23, 32, 28, 0.28);
   --rule-brass: rgba(184, 146, 74, 0.55);
   --scrim: rgba(12, 18, 15, 0.55);
@@ -229,6 +230,7 @@
   --ink-soft: #4b3c33;
   --ink-muted: #7a6c62;
   --rule: rgba(43, 31, 25, 0.14);
+  --border-subtle: var(--rule);
   --rule-strong: rgba(43, 31, 25, 0.28);
   --rule-brass: rgba(207, 178, 122, 0.6);
   --frost: rgba(246, 241, 232, 0.82);

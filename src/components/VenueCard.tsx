@@ -13,19 +13,20 @@ export interface VenueCardProps {
   tagline: string;
   description: string;
   gallery: MediaAsset[];
-  /** Short price chip on the photo, e.g. "$665 / night" or "~$85 pp". */
-  priceLabel: string;
+  rating: number;
+  reviewCount?: string;
   isSelected: boolean;
   isBrittanyPick?: boolean;
+  isWeekendSpecial?: boolean;
   /** Use 16:10 media for feature cards. */
   wide?: boolean;
-  /** Heading level inside the page outline (2 in a chapter, 3 inside a slot section). */
+  /** Heading level inside the page outline (2 in a chapter, 3 inside a subsection). */
   headingLevel?: 2 | 3;
-  /** Small tags rendered under the description. */
+  /** Small tags or structured details rendered under the description. */
   meta?: ReactNode;
-  /** Extra inline controls (e.g. seating-time chips once a dinner is stamped). */
+  /** Extra inline controls (e.g. seating-time chips once a dinner is chosen). */
   children?: ReactNode;
-  /** Inline layout overrides (e.g. a feature card spanning two grid columns). */
+  /** Inline layout overrides. */
   style?: CSSProperties;
   /** Text inside the passport stamp overlay. */
   stampText?: string;
@@ -70,14 +71,15 @@ export function VenueCard({
   tagline,
   description,
   gallery,
-  priceLabel,
+  rating,
   isSelected,
   isBrittanyPick = false,
+  isWeekendSpecial = false,
   wide = false,
   headingLevel = 2,
   meta,
   children,
-  stampText = 'Stamped',
+  stampText = 'Chosen',
   style,
   onToggle,
   onPeek,
@@ -86,6 +88,11 @@ export function VenueCard({
   const stamping = useStampPulse(isSelected);
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const titleId = `venue-${id}-title`;
+  const ribbonText = isBrittanyPick
+    ? 'Brittany’s Pick'
+    : isWeekendSpecial
+      ? 'Mar 12–13 Special'
+      : null;
 
   return (
     <article
@@ -95,7 +102,6 @@ export function VenueCard({
       aria-labelledby={titleId}
       style={style}
       onClick={(e) => {
-        // Tapping the card body (not a control) stamps it — tactile and forgiving on iPad.
         if (!fromNestedControl(e) && !isSelected) onToggle();
       }}
     >
@@ -114,10 +120,10 @@ export function VenueCard({
             draggable={false}
           />
         )}
-        {isBrittanyPick && (
+        {ribbonText && (
           <span className="venue-card__ribbon">
-            <Star aria-hidden="true" size={9} style={{ display: 'inline', verticalAlign: '-1px', marginRight: '3px' }} />
-            Brittany’s Pick
+            <Star aria-hidden="true" size={10} />
+            {ribbonText}
           </span>
         )}
         {gallery.length > 1 && (
@@ -126,7 +132,10 @@ export function VenueCard({
             {gallery.length}
           </span>
         )}
-        <span className="venue-card__price">{priceLabel}</span>
+        <span className="rating-pill rating-pill--overlay" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
+          <Star aria-hidden="true" />
+          <span className="rating-pill__score">{rating.toFixed(1)}</span>
+        </span>
       </button>
 
       {isSelected && (
@@ -143,7 +152,7 @@ export function VenueCard({
         <p className="venue-card__kicker">
           <MapPin aria-hidden="true" />
           {neighborhood}
-          {isBrittanyPick && <span className="visually-hidden"> · Brittany’s Pick</span>}
+          {ribbonText && <span className="visually-hidden"> · {ribbonText}</span>}
         </p>
         <Heading id={titleId} className="venue-card__title">
           {name}
@@ -164,10 +173,10 @@ export function VenueCard({
           >
             {isSelected ? (
               <>
-                <Check aria-hidden="true" /> Stamped
+                <Check aria-hidden="true" /> Chosen
               </>
             ) : (
-              `Stamp this ${KIND_NOUN[kind]}`
+              `Choose this ${KIND_NOUN[kind]}`
             )}
           </button>
         </div>

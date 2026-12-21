@@ -107,14 +107,14 @@ export const PARIS_DATA: CityData = {
       reviewCount: '594 Google reviews',
       reviewHighlight: {
         quote:
-          'Dreamy velvet wallpapers, a private marble cocktail station in every bedroom, and a beloved 4.6★ fireside bistro downstairs — pure bohemian Paris.',
+          'Rich velvet wallpapers, a private marble cocktail station in every bedroom, and a standout 4.6★ fireside bistro downstairs — pure bohemian Paris.',
         source: 'Google Reviews Consensus',
       },
       googleMapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Hotel+Providence+90+Rue+Rene+Boulanger+Paris',
       tagline: 'Velvet wallpapers, private in-room cocktail bars, and Montmartre roofs out the window.',
       description:
-        'Set on a quiet lane tucked behind Porte Saint-Martin, this 18-room love letter to bohemian Paris dresses every bedroom in lush House of Hackney botanicals, vintage velvet armchairs, marble baths, and its own stocked cocktail mixing tray. Downstairs, the 4.6★ fireplace bistro glows late into the night.',
+        'Set on a quiet lane tucked behind Porte Saint-Martin, this 18-room Haut-Marais hideaway dresses every bedroom in lush House of Hackney botanicals, vintage velvet armchairs, marble baths, and its own stocked cocktail mixing tray. Downstairs, the 4.6★ fireplace bistro glows late into the night.',
       conciergeNote:
         'Every room comes with a real cocktail bar — crystal shaker, ice bucket, and glassware — so the three of you can mix French 75s while getting ready for dinner at Parcelles or Kubri.',
       amenities: [
@@ -134,7 +134,7 @@ export const PARIS_DATA: CityData = {
         },
         {
           src: '/images/paris/hotel-providence-2.jpg',
-          alt: 'Romantic Haut-Marais floral boutique suite with tapestry wall, crisp linen bed, and brass cocktail cabinet',
+          alt: 'Velvet-draped Haut-Marais floral boutique suite with tapestry wall, crisp linen bed, and brass cocktail cabinet',
           caption: 'Patterned tapestry walls, tall French doors, and your own built-in brass cocktail cabinet.',
         },
       ],
@@ -237,7 +237,7 @@ export const PARIS_DATA: CityData = {
       cuisine: 'Neo-Classic Parisian Bistro',
       neighborhood: '3e · Le Marais',
       address: '13 Rue Chapon, 75003 Paris',
-      vibeTag: 'The Marais Darling · Candlelit Romance',
+      vibeTag: 'Classic Marais Bistro · Brass & Marble',
       estimatedPP: 92,
       rating: 4.4,
       reviewCount: '554 Google reviews',
@@ -298,7 +298,7 @@ export const PARIS_DATA: CityData = {
       },
       googleMapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Frenchie+5+Rue+du+Nil+75002+Paris',
-      tagline: 'Grégory Marchand’s beloved cobblestone lane — bold flavors, warm stone, zero fuss.',
+      tagline: 'Grégory Marchand’s cult cobblestone lane — bold flavors, warm stone, zero fuss.',
       description:
         'A tiny pedestrian street in Sentier where Marchand built an entire culinary village. Inside the 1-star dining room, exposed timber beams and warm stone frame a five-course surprise tasting menu that blends French technique with bright global sparks — smoky, floral, deeply memorable.',
       conciergeNote:
@@ -511,7 +511,7 @@ export const PARIS_DATA: CityData = {
       description:
         'Mid-March is Paris’s secret floral peak, when the saucer magnolias of Jardin du Palais-Royal burst into luminous blush blossoms against pale limestone arcades. Sip espresso under the colonnades, drift through Didier Ludot’s vintage couture and Officine Universelle Buly (custom gold-monogrammed combs and balms), then wander straight onto Rue Saint-Honoré.',
       conciergeNote:
-        'Buly’s 19th-century apothecary shelves make the dreamiest take-home keepsake for Brittany, Mal & Jenna — hand-calligraphed labels and velvet-cased combs engraved with initials while you browse.',
+        'Buly’s 19th-century apothecary shelves make an effortless take-home keepsake for Brittany, Mal & Jenna — hand-calligraphed labels and velvet-cased combs engraved with initials while you browse.',
       highlights: [
         'Mid-March magnolia peak framing the colonnaded Palais-Royal garden',
         'Custom gold-monogrammed combs & botanical balms at Officine Universelle Buly',
@@ -578,7 +578,7 @@ export const PARIS_DATA: CityData = {
       reviewCount: '1,100+ Google reviews',
       reviewHighlight: {
         quote:
-          'Spend two dreamy hours browsing Merci and Haut-Marais independents, then lean on Folderol’s marble counter with natural wine in one hand and olive-oil gelato in the other.',
+          'Spend two unhurried hours browsing Merci and Haut-Marais independents, then lean on Folderol’s marble counter with natural wine in one hand and olive-oil gelato in the other.',
         source: 'Google Reviews & Michelin Guide',
       },
       googleMapsUrl:
@@ -675,7 +675,7 @@ export const PARIS_DATA: CityData = {
       title: 'Angèle Live at Accor Arena',
       timing: 'Fri Mar 12 · 20:00',
       venue: 'Accor Arena, 12e',
-      note: 'Belgian-French pop darling Angèle takes the Paris stage on Friday night — giving the whole city a celebratory spring hum.',
+      note: 'Belgian-French pop headliner Angèle takes the Paris stage on Friday night — giving the whole city a celebratory spring hum.',
       googleMapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Accor+Arena+8+Boulevard+de+Bercy+Paris',
     },

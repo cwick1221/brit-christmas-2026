@@ -67,13 +67,15 @@ export function buildItinerary(
   hotel: HotelOption | null,
   dinner: DinnerOption | null,
   seatingTime: string | null,
-  experiences: ExperienceOption[]
+  experiences: ExperienceOption[],
+  skipActivities = false
 ): ItineraryDay[] {
   const isLondon = cityData.id === 'london';
   const localTz = isLondon ? 'GMT' : 'CET';
   const homeTz = 'CET';
   const isPlane = transit?.mode === 'plane';
   const hasEarlyLunch = Boolean(transit?.earlyFridayLunch);
+  const isActivitiesSkipped = skipActivities && experiences.length === 0;
 
   // Distribute 0, 1, or 2 relaxed experiences cleanly across Friday afternoon & Saturday morning
   const fridayExperiences = experiences.filter((e) => e.slot === 'friday-afternoon');
@@ -130,7 +132,7 @@ export function buildItinerary(
       neighborhood: 'Amsterdam',
       googleMapsUrl: makeMapsSearchUrl(`${transit.departureTerminal}, Amsterdam`),
       note: isPlane
-        ? 'Kiss Christian, Oliver, Luca & Finn goodbye — Christian has full weekend duty covered. Grab coffees and glide through Schiphol.'
+        ? 'Hand off the morning to Christian — Oliver, Luca & Finn are fully covered. Grab coffees and glide through Schiphol.'
         : isLondon
           ? 'Wave goodbye to Christian and the boys, clear Eurostar border control at Amsterdam Centraal, and pick up coffees and pastries for the carriage.'
           : 'Leave Christian holding down the fort with Oliver, Luca & Finn, and stroll straight onto the Eurostar platform with croissants and espressos.',
@@ -232,13 +234,17 @@ export function buildItinerary(
       id: 'fri-boutique-shopping',
       time: afternoonAnchor,
       timeZone: localTz,
-      title: 'Unhurried Boutique Shopping & Wandering',
+      title: isActivitiesSkipped
+        ? 'No Agenda · Shop, Coffee & Wander'
+        : 'Unhurried Boutique Shopping & Wandering',
       subtitle: fridayStreets.join(' · '),
       neighborhood: fridayStreets[0],
       googleMapsUrl: makeMapsSearchUrl(`${fridayStreets[0]}, ${cityData.name}`),
-      note: isLondon
-        ? `Zero timetable pressure: browse independent boutiques, perfumers, homeware shops, and bookshops along ${fridayStreets.join(' and ')} with an afternoon flat white or glass of fizz along the way.`
-        : `Pure Parisian drift: linger in independent boutiques, apothecaries, and sunlit courtyards along ${fridayStreets.join(' and ')} with nowhere you have to rush.`,
+      note: isActivitiesSkipped
+        ? `Zero scheduled stops before Friday dinner. Take the afternoon entirely as it comes — browse boutiques, grab coffee or a glass of wine, and wander ${fridayStreets.join(' and ')} at your own pace.`
+        : isLondon
+          ? `Zero timetable pressure: browse independent boutiques, perfumers, homeware shops, and bookshops along ${fridayStreets.join(' and ')} with an afternoon flat white or glass of fizz along the way.`
+          : `Pure Parisian drift: linger in independent boutiques, apothecaries, and sunlit courtyards along ${fridayStreets.join(' and ')} with nowhere you have to rush.`,
       category: 'leisure',
       duration: '2h 45m',
     });
@@ -416,13 +422,17 @@ export function buildItinerary(
       id: 'sat-boutique-shopping',
       time: '10:00',
       timeZone: localTz,
-      title: 'Unhurried Boutique Shopping & Wandering',
+      title: isActivitiesSkipped
+        ? 'Wide-Open Morning · Boutiques & Cafés'
+        : 'Unhurried Boutique Shopping & Wandering',
       subtitle: saturdayStreets.join(' · '),
       neighborhood: saturdayStreets[0],
       googleMapsUrl: makeMapsSearchUrl(`${saturdayStreets[0]}, ${cityData.name}`),
-      note: isLondon
-        ? `A whole unhurried Saturday morning to wander ${saturdayStreets.join(' and ')} — grab cardamom buns, browse independent boutiques, and tuck a treat into your tote for Oliver, Luca & Finn.`
-        : `A blissfully unhurried Saturday morning strolling ${saturdayStreets.join(' and ')} — patisserie stop, vintage browsing, and salted-butter caramels to bring back for Christian and the boys.`,
+      note: isActivitiesSkipped
+        ? `No timetable before heading home. Linger over a second coffee, browse boutiques along ${saturdayStreets.join(' and ')}, and soak up the quiet.`
+        : isLondon
+          ? `A whole unhurried Saturday morning to wander ${saturdayStreets.join(' and ')} — grab cardamom buns, browse independent boutiques, and tuck a treat into your tote for Oliver, Luca & Finn.`
+          : `A wide-open Saturday morning strolling ${saturdayStreets.join(' and ')} — patisserie stop, vintage browsing, and salted-butter caramels to bring back for Christian and the boys.`,
       category: 'leisure',
       duration: '2h 30m',
     });
@@ -559,7 +569,7 @@ export function buildItinerary(
       timeZone: localTz,
       title: 'Afternoon Journey Home to Amsterdam',
       subtitle: 'Select your return mode in Step 01',
-      note: 'Back in Amsterdam by early evening — right in time for hugs with Christian, Oliver, Luca & Finn.',
+      note: 'Back in Amsterdam by early evening — back to Christian, Oliver, Luca & Finn with batteries actually recharged.',
       category: 'travel',
     });
   }
@@ -569,16 +579,22 @@ export function buildItinerary(
       id: 'friday',
       dayLabel: 'Friday',
       dateLabel: 'March 12, 2027',
-      subtitle: hasEarlyLunch
-        ? `Early Arrival · Welcome Lunch · Unhurried ${cityData.name} & Dinner`
-        : `Midday Arrival · Boutique Strolls · ${cityData.name} by Night`,
+      subtitle: isActivitiesSkipped
+        ? hasEarlyLunch
+          ? 'Early Arrival · Welcome Lunch · Wide-Open Afternoon · Friday Dinner'
+          : 'Arrival · Wide-Open Afternoon · Friday Dinner'
+        : hasEarlyLunch
+          ? `Early Arrival · Welcome Lunch · Unhurried ${cityData.name} & Dinner`
+          : `Midday Arrival · Boutique Strolls · ${cityData.name} by Night`,
       items: fridayItems,
     },
     {
       id: 'saturday',
       dayLabel: 'Saturday',
       dateLabel: 'March 13, 2027',
-      subtitle: 'Slow Morning · Boutiques & Highlights · Home by Evening',
+      subtitle: isActivitiesSkipped
+        ? 'Slow Morning · Zero Agenda · Home by Evening'
+        : 'Slow Morning · Boutiques & Highlights · Home by Evening',
       items: saturdayItems,
     },
   ];

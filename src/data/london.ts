@@ -224,7 +224,7 @@ export const LONDON_DATA: CityData = {
         },
         {
           src: '/images/london/hotel-zetter-2.jpg',
-          alt: 'Romantic London townhouse suite with teal drapery and four-poster bed',
+          alt: 'Boutique London townhouse suite with teal drapery and four-poster bed',
           caption: 'Deep teal drapery, antique mirrors, and four-poster serenity above Seymour Street.',
         },
       ],
@@ -251,7 +251,7 @@ export const LONDON_DATA: CityData = {
         'https://www.google.com/maps/search/?api=1&query=Hoppers+Soho+49+Frith+Street+London',
       tagline: 'Lacy-edged egg hoppers, molten bone marrow varuval, and Soho’s warmest glow.',
       description:
-        'The original Frith Street dining room that made London fall headlong in love with Sri Lankan toddy-shop cooking. Rattan pendants cast amber pools over dark timber booths while waiters parade towering bowls of crispy fermented rice hoppers, fragrant kari pots, and cold-spiced arrack cocktails.',
+        'The original Frith Street dining room that put Sri Lankan toddy-shop cooking on London’s map. Rattan pendants cast amber pools over dark timber booths while waiters parade towering bowls of crispy fermented rice hoppers, fragrant kari pots, and cold-spiced arrack cocktails.',
       conciergeNote:
         'Order the Feast for Three — or go rogue with two egg hoppers each, the bone marrow varuval with extra flaky roti, black pork kari, and devilled paneer. Pure, joyful Soho comfort.',
       signatureDishes: [
@@ -594,7 +594,7 @@ export const LONDON_DATA: CityData = {
         'https://www.google.com/maps/search/?api=1&query=The+Connaught+Bar+Carlos+Place+Mayfair+London',
       tagline: 'Tudor timber galleries, silk scarves, and Mayfair’s legendary silver martini trolley.',
       description:
-        'The dreamiest unstructured London pairing: wander all four creaking timber floors of Liberty London — scent hall, silk haberdashery, independent designers, and jewel-box homewares — before drifting ten minutes west into Mayfair for a pre-dinner or late-afternoon coupe rolled right to your velvet banquette at The Connaught Bar.',
+        'The easiest unstructured London pairing: wander all four creaking timber floors of Liberty London — scent hall, silk haberdashery, independent designers, and jewel-box homewares — before drifting ten minutes west into Mayfair for a pre-dinner or late-afternoon coupe rolled right to your velvet banquette at The Connaught Bar.',
       conciergeNote:
         'Zero rigid schedules required: browse Liberty & Carnaby at your own pace, drop shopping bags at the cloakroom, and arrive at The Connaught Bar right around 17:30 for the sweetest golden-hour glow.',
       highlights: [

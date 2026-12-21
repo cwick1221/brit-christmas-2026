@@ -16,6 +16,7 @@ export interface TripFilmPlayerProps {
   dinner: DinnerOption | null;
   seatingTime: string | null;
   experiences: ExperienceOption[];
+  skipActivities?: boolean;
 }
 
 interface SceneDef {
@@ -200,6 +201,7 @@ export function TripFilmPlayer({
   dinner,
   seatingTime,
   experiences,
+  skipActivities = false,
 }: TripFilmPlayerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrubRef = useRef<HTMLDivElement>(null);
@@ -515,27 +517,44 @@ export function TripFilmPlayer({
         ctx.save();
         ctx.globalAlpha *= textIn;
         ctx.textAlign = 'left';
-        ctx.fillStyle = brass;
-        ctx.font = '600 14px "JetBrains Mono", monospace';
-        ctx.fillText('05 · RELAXED MOMENTS & BOUTIQUE WANDERING', 82, 460 + rise);
+        const isWideOpen = skipActivities || experiences.length === 0;
+        const streets = city.shoppingStreets.slice(0, 2).join('  ·  ');
 
-        const headline =
-          experiences.length === 0
-            ? 'Unhurried Boutiques & Coffee Stops'
-            : experiences.length === 1
+        ctx.fillStyle = brass;
+        ctx.font = '600 16px "JetBrains Mono", monospace';
+        ctx.fillText(
+          isWideOpen
+            ? '05 · NO SCHEDULE · ALL YOURS'
+            : '05 · RELAXED MOMENTS & BOUTIQUE WANDERING',
+          82,
+          456 + rise,
+        );
+
+        const headline = isWideOpen
+          ? 'Travel, Hotel, Dinner — Wide Open'
+          : experiences.length === 1
+            ? experiences[0].name
+            : swap < 0.5
               ? experiences[0].name
-              : swap < 0.5
-                ? experiences[0].name
-                : experiences[1].name;
+              : experiences[1].name;
 
         ctx.fillStyle = cream;
-        ctx.font = '400 46px "Cormorant Garamond", Georgia, serif';
-        const nextY = wrapText(ctx, headline, 82, 514 + rise, 1110, 52, 2);
+        ctx.font = '400 48px "Cormorant Garamond", Georgia, serif';
+        const nextY = wrapText(ctx, headline, 82, 514 + rise, 1110, 54, 2);
 
-        const streets = city.shoppingStreets.slice(0, 2).join('  ·  ');
         ctx.fillStyle = mutedCream;
-        ctx.font = 'italic 24px "Cormorant Garamond", Georgia, serif';
-        wrapText(ctx, `Plus open hours along ${streets}`, 82, Math.max(nextY + 8, 598 + rise), 1110, 32, 2);
+        ctx.font = 'italic 26px "Cormorant Garamond", Georgia, serif';
+        wrapText(
+          ctx,
+          isWideOpen
+            ? `Zero plans — just coffee and boutiques along ${streets}`
+            : `Plus open hours along ${streets}`,
+          82,
+          Math.max(nextY + 10, 598 + rise),
+          1110,
+          34,
+          2,
+        );
         ctx.restore();
       } else {
         // 6. Closing Keepsake Card
@@ -564,7 +583,7 @@ export function TripFilmPlayer({
 
         // Crimson wax seal medallion
         const sx = LOGICAL_W / 2;
-        const sy = 210 + rise * 0.6;
+        const sy = 204 + rise * 0.6;
         const sealGrad = ctx.createRadialGradient(sx - 14, sy - 16, 6, sx, sy, 54);
         sealGrad.addColorStop(0, '#A2353C');
         sealGrad.addColorStop(0.55, '#7C2329');
@@ -588,30 +607,30 @@ export function TripFilmPlayer({
         ctx.textBaseline = 'alphabetic';
 
         ctx.fillStyle = brass;
-        ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.font = '600 16px "JetBrains Mono", monospace';
         ctx.fillText(
           `CHRISTMAS 2026  ·  AMSTERDAM → ${city.name.toUpperCase()}`,
           LOGICAL_W / 2,
-          318 + rise,
+          314 + rise,
         );
 
         ctx.fillStyle = cream;
-        ctx.font = 'italic 300 68px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText('Thirty unhurried hours.', LOGICAL_W / 2, 408 + rise);
+        ctx.font = 'italic 300 72px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Thirty hours off duty.', LOGICAL_W / 2, 408 + rise);
 
         ctx.fillStyle = mutedCream;
-        ctx.font = '400 28px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText('Brittany, Mal & Jenna  ·  March 12–13, 2027', LOGICAL_W / 2, 466 + rise);
+        ctx.font = '400 30px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Brittany, Mal & Jenna  ·  March 12–13, 2027', LOGICAL_W / 2, 468 + rise);
 
         ctx.fillStyle = brass;
-        ctx.font = 'italic 400 32px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText('All my love, always — Christian', LOGICAL_W / 2, 560 + rise);
+        ctx.font = 'italic 400 34px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('The boys are covered. Enjoy the quiet. — Christian', LOGICAL_W / 2, 560 + rise);
         ctx.restore();
       }
 
       ctx.restore();
     },
-    [city, transit, hotel, dinner, seatingTime, experiences, imageUrls],
+    [city, transit, hotel, dinner, seatingTime, experiences, skipActivities, imageUrls],
   );
 
   // Render frame at time t (handling smooth 0.7s crossfade between adjacent scenes).

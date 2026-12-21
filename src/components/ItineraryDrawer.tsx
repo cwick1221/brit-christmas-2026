@@ -156,8 +156,8 @@ export function ItineraryDrawer({
         <div className="drawer__body">
           <blockquote className="concierge-note">
             <p>
-              Everything’s handled by Christian — just choose what feels right for you, Mal &amp;
-              Jenna. Leave open hours to wander and shop.
+              Everything is booked and handled by Christian. Pick what sounds best for you, Mal
+              &amp; Jenna — or leave the schedule wide open.
             </p>
             <cite>Christmas 2026 · March 12–13, 2027</cite>
           </blockquote>
@@ -211,31 +211,45 @@ export function ItineraryDrawer({
                 icon={<UtensilsCrossed />}
                 onChoose={() => choose('dinner')}
               />
-              {experiences.map((exp, idx) => (
+              {draft.skipActivities ? (
                 <SelectionRow
-                  key={exp.id}
-                  kind={`04 · Highlight ${idx + 1}`}
-                  name={exp.name}
-                  emptyPrompt="Open — add a moment"
-                  detail={`${exp.slotLabel} · ${exp.neighborhood}`}
-                  badge={exp.duration}
-                  thumb={exp.gallery[0]?.src}
+                  kind="04 · Schedule"
+                  name="Travel, Hotel & Dinner only"
+                  emptyPrompt=""
+                  detail="Activities skipped — wide open to shop & wander"
+                  badge="Open"
                   icon={<Sparkles />}
                   onChoose={() => choose('moments')}
                 />
-              ))}
-              {experiences.length < MAX_EXPERIENCES && (
-                <SelectionRow
-                  kind={`04 · Highlight ${experiences.length + 1} (optional)`}
-                  name={null}
-                  emptyPrompt={
-                    experiences.length === 0
-                      ? 'Add 1 or 2 relaxed highlights'
-                      : 'Add a 2nd highlight — or keep open to shop'
-                  }
-                  icon={<Sparkles />}
-                  onChoose={() => choose('moments')}
-                />
+              ) : (
+                <>
+                  {experiences.map((exp, idx) => (
+                    <SelectionRow
+                      key={exp.id}
+                      kind={`04 · Highlight ${idx + 1}`}
+                      name={exp.name}
+                      emptyPrompt="Open — add a moment"
+                      detail={`${exp.slotLabel} · ${exp.neighborhood}`}
+                      badge={exp.duration}
+                      thumb={exp.gallery[0]?.src}
+                      icon={<Sparkles />}
+                      onChoose={() => choose('moments')}
+                    />
+                  ))}
+                  {experiences.length < MAX_EXPERIENCES && (
+                    <SelectionRow
+                      kind={`04 · Highlight ${experiences.length + 1} (optional)`}
+                      name={null}
+                      emptyPrompt={
+                        experiences.length === 0
+                          ? 'Add 1 or 2 moments — or skip activities'
+                          : 'Add a 2nd moment — or keep open to shop'
+                      }
+                      icon={<Sparkles />}
+                      onChoose={() => choose('moments')}
+                    />
+                  )}
+                </>
               )}
             </ul>
             {missing.length > 0 && (
@@ -256,7 +270,7 @@ export function ItineraryDrawer({
             <ArrowRight aria-hidden="true" />
           </button>
           <p className="drawer__footer-note">
-            Both London &amp; Paris drafts save automatically on this iPad.
+            Both London &amp; Paris drafts save automatically on this device.
           </p>
         </footer>
       </aside>

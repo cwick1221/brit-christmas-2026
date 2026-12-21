@@ -431,6 +431,8 @@ export function VenueDossierModal({
         aria-modal="true"
         aria-labelledby="dossier-title"
       >
+        <div className="dossier__grab" aria-hidden="true" />
+
         <button
           ref={closeRef}
           type="button"

@@ -35,8 +35,8 @@ export const CITY_CHAPTERS: { id: CityChapter; num: string; label: string }[] = 
 /** Maximum relaxed highlights so plenty of open hours remain for shopping & wandering. */
 export const MAX_EXPERIENCES = 2;
 
-/** Transit + Suite + Dinner + up to 2 relaxed highlights. */
-export const TOTAL_SELECTIONS = 5;
+/** Four core decision steps: Journey, Suite, Dinner, and Schedule/Moments. */
+export const TOTAL_SELECTIONS = 4;
 
 /** One fully independent draft per city — Brittany can explore BOTH trips freely. */
 export interface CityDraft {
@@ -46,6 +46,8 @@ export interface CityDraft {
   seatingTime: string | null;
   /** Up to MAX_EXPERIENCES relaxed highlight IDs. */
   experienceIds: string[];
+  /** True when Brittany explicitly skips scheduled activities (Travel, Hotel & Dinner only). */
+  skipActivities: boolean;
   /** Whether the passport has been sealed on the finale screen. */
   sealed: boolean;
 }
@@ -67,6 +69,7 @@ type Action =
   | { type: 'selectDinner'; city: CityId; id: string | null; seatingTime?: string | null }
   | { type: 'setSeatingTime'; city: CityId; time: string | null }
   | { type: 'toggleExperience'; city: CityId; id: string }
+  | { type: 'setSkipActivities'; city: CityId; skip: boolean }
   | { type: 'setSealed'; city: CityId; sealed: boolean }
   | { type: 'resetCity'; city: CityId };
 
@@ -74,8 +77,8 @@ type Action =
 /*  Defaults & persistence                                                    */
 /* -------------------------------------------------------------------------- */
 
-const STORAGE_KEY = 'brittany-escape-2026:v2';
-const STATE_VERSION = 2;
+const STORAGE_KEY = 'brittany-escape-2026:v3';
+const STATE_VERSION = 3;
 
 export const emptyDraft = (): CityDraft => ({
   transitId: null,
@@ -83,6 +86,7 @@ export const emptyDraft = (): CityDraft => ({
   dinnerId: null,
   seatingTime: null,
   experienceIds: [],
+  skipActivities: false,
   sealed: false,
 });
 
@@ -114,6 +118,7 @@ const sanitizeDraft = (raw: unknown): CityDraft => {
     dinnerId: strOrNull(raw.dinnerId),
     seatingTime: strOrNull(raw.seatingTime),
     experienceIds,
+    skipActivities: raw.skipActivities === true && experienceIds.length === 0,
     sealed: raw.sealed === true,
   };
 };
@@ -201,8 +206,15 @@ function reducer(state: TripState, action: Action): TripState {
       }
       return patchDraft(state, action.city, {
         experienceIds: [...current, action.id],
+        skipActivities: false,
       });
     }
+    case 'setSkipActivities':
+      return patchDraft(
+        state,
+        action.city,
+        action.skip ? { skipActivities: true, experienceIds: [] } : { skipActivities: false },
+      );
     case 'setSealed':
       return {
         ...state,
@@ -231,6 +243,7 @@ export interface TripActions {
   selectDinner: (city: CityId, id: string | null, seatingTime?: string | null) => void;
   setSeatingTime: (city: CityId, time: string | null) => void;
   toggleExperience: (city: CityId, id: string) => void;
+  setSkipActivities: (city: CityId, skip: boolean) => void;
   setSealed: (city: CityId, sealed: boolean) => void;
   resetCity: (city: CityId) => void;
 }
@@ -243,9 +256,30 @@ export interface ResolvedDraft {
   experiences: ExperienceOption[];
 }
 
+export const isChapterComplete = (chapter: CityChapter, draft: CityDraft): boolean => {
+  switch (chapter) {
+    case 'journey':
+      return draft.transitId !== null;
+    case 'suite':
+      return draft.hotelId !== null;
+    case 'dinner':
+      return draft.dinnerId !== null;
+    case 'moments':
+      return draft.skipActivities || draft.experienceIds.length > 0;
+    case 'finale':
+      return draft.sealed;
+    default:
+      return false;
+  }
+};
+
 export const countSelections = (draft: CityDraft): number =>
-  [draft.transitId, draft.hotelId, draft.dinnerId].filter((v) => v !== null).length +
-  draft.experienceIds.length;
+  [
+    draft.transitId !== null,
+    draft.hotelId !== null,
+    draft.dinnerId !== null,
+    draft.skipActivities || draft.experienceIds.length > 0,
+  ].filter(Boolean).length;
 
 export const resolveDraft = (city: CityData, draft: CityDraft): ResolvedDraft => ({
   transit: city.transitOptions.find((t) => t.id === draft.transitId) ?? null,
@@ -280,6 +314,7 @@ export function useTripStore(): { state: TripState; actions: TripActions } {
       selectDinner: (city, id, seatingTime) => dispatch({ type: 'selectDinner', city, id, seatingTime }),
       setSeatingTime: (city, time) => dispatch({ type: 'setSeatingTime', city, time }),
       toggleExperience: (city, id) => dispatch({ type: 'toggleExperience', city, id }),
+      setSkipActivities: (city, skip) => dispatch({ type: 'setSkipActivities', city, skip }),
       setSealed: (city, sealed) => dispatch({ type: 'setSealed', city, sealed }),
       resetCity: (city) => dispatch({ type: 'resetCity', city }),
     }),

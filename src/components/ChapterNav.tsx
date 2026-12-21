@@ -4,10 +4,11 @@ import type { CityId } from '../data';
 import {
   CITY_CHAPTERS,
   TOTAL_SELECTIONS,
+  countSelections,
+  isChapterComplete,
   type Chapter,
   type CityChapter,
   type CityDraft,
-  countSelections,
 } from '../state/useTripStore';
 
 export interface ChapterNavProps {
@@ -25,23 +26,6 @@ const CITY_OPTIONS: { id: CityId; label: string }[] = [
   { id: 'london', label: 'London' },
   { id: 'paris', label: 'Paris' },
 ];
-
-const isComplete = (id: CityChapter, d: CityDraft): boolean => {
-  switch (id) {
-    case 'journey':
-      return d.transitId !== null;
-    case 'suite':
-      return d.hotelId !== null;
-    case 'dinner':
-      return d.dinnerId !== null;
-    case 'moments':
-      return d.experienceIds.length > 0;
-    case 'finale':
-      return d.sealed;
-    default:
-      return false;
-  }
-};
 
 export function ChapterNav({
   city,
@@ -94,7 +78,7 @@ export function ChapterNav({
         <nav className="chapter-rail" aria-label="Trip steps">
           {CITY_CHAPTERS.map((c) => {
             const active = c.id === chapter;
-            const done = isComplete(c.id, draft);
+            const done = isChapterComplete(c.id, draft);
             return (
               <button
                 key={c.id}
@@ -121,7 +105,8 @@ export function ChapterNav({
         >
           <BookOpen className="passport-pill__icon" aria-hidden="true" />
           <span className="passport-pill__stamps">
-            {picked} / {TOTAL_SELECTIONS} chosen
+            {picked} / {TOTAL_SELECTIONS}
+            <span className="passport-pill__suffix"> chosen</span>
           </span>
         </button>
       </div>

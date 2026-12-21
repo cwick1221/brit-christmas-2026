@@ -15,6 +15,7 @@ import type { CityData, CityId } from './data';
 import {
   CITY_CHAPTERS,
   MAX_EXPERIENCES,
+  isChapterComplete,
   resolveDraft,
   useTripStore,
   type CityChapter,
@@ -50,23 +51,6 @@ const findTarget = (city: CityData, kind: MapPinKind, id: string): DossierTarget
   }
   const item = city.experiences.find((e) => e.id === id);
   return item ? { kind: 'experience', item } : null;
-};
-
-const isStepComplete = (chapter: CityChapter, draft: CityDraft): boolean => {
-  switch (chapter) {
-    case 'journey':
-      return draft.transitId !== null;
-    case 'suite':
-      return draft.hotelId !== null;
-    case 'dinner':
-      return draft.dinnerId !== null;
-    case 'moments':
-      return draft.experienceIds.length > 0;
-    case 'finale':
-      return draft.sealed;
-    default:
-      return false;
-  }
 };
 
 /* -------------------------------------------------------------------------- */
@@ -259,7 +243,7 @@ function DinnerChapter({ city, draft, actions, onPeek }: ChapterProps) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  04 Moments — Calm, unhurried single grid (pick 1 or 2) + Shopping + Events*/
+/*  04 Moments — Skip-activities option + 4 relaxed highlights + Shopping     */
 /* -------------------------------------------------------------------------- */
 
 function MomentsChapter({
@@ -267,9 +251,11 @@ function MomentsChapter({
   draft,
   onPeek,
   onToggleExperience,
+  onToggleSkip,
   onSelectPin,
 }: Omit<ChapterProps, 'actions'> & {
   onToggleExperience: (id: string) => void;
+  onToggleSkip: () => void;
   onSelectPin: (kind: MapPinKind, id: string) => void;
 }) {
   const chosenCount = draft.experienceIds.length;
@@ -279,13 +265,46 @@ function MomentsChapter({
         <ChapterHead
           num="04"
           id="chapter-moments-title"
-          eyebrow={`Relaxed Moments · ${chosenCount} of ${MAX_EXPERIENCES} chosen`}
-          title="Pick 1 or 2 — leave plenty of time to shop & wander"
-          lede="Thirty hours fly best when half the clock stays delightfully unscheduled. Anchor the trip with one or two favourites, and we’ll weave generous boutique-wandering windows around them."
+          eyebrow={
+            draft.skipActivities
+              ? 'Schedule · Skipped (wide open)'
+              : `Relaxed Moments · ${chosenCount} of ${MAX_EXPERIENCES} chosen`
+          }
+          title="Pick 1 or 2 — or skip activities altogether"
+          lede="Thirty hours off duty works best when half the clock stays unscheduled. Add one or two stops, or skip activities and stick to travel, hotel, and Friday dinner."
         />
 
         <div className="chapter__body">
-          <div className="grid grid--2">
+          <button
+            type="button"
+            className={`skip-activities-card${draft.skipActivities ? ' is-selected' : ''}`}
+            aria-pressed={draft.skipActivities}
+            onClick={onToggleSkip}
+          >
+            <span className="skip-activities-card__content">
+              <span className="skip-activities-card__eyebrow">Zero-agenda option</span>
+              <span className="skip-activities-card__title">
+                Skip Activities — Travel, Hotel &amp; Dinner Only
+              </span>
+              <span className="skip-activities-card__desc">
+                Keep both days wide open to sleep in, shop, grab coffee, and do nothing on a clock.
+              </span>
+            </span>
+            <span className="skip-activities-card__action">
+              <span className="skip-activities-card__status">
+                {draft.skipActivities ? 'Activities skipped' : 'Keep days wide open'}
+              </span>
+              <span className="skip-activities-card__check" aria-hidden="true">
+                <Check size={16} />
+              </span>
+            </span>
+          </button>
+
+          <div
+            className={`grid grid--2 moments-grid${
+              draft.skipActivities ? ' moments-grid--skipped' : ''
+            }`}
+          >
             {city.experiences.map((e) => {
               const selected = draft.experienceIds.includes(e.id);
               return (
@@ -325,7 +344,9 @@ function MomentsChapter({
                 <ShoppingBag aria-hidden="true" />
                 Baked-in boutique wandering streets
               </p>
-              <p className="shopping-strip__note">Automatically woven into Friday afternoon &amp; Saturday morning</p>
+              <p className="shopping-strip__note">
+                Automatically woven into Friday afternoon &amp; Saturday morning
+              </p>
             </div>
             <ul className="shopping-strip__list">
               {city.shoppingStreets.map((street) => (
@@ -415,6 +436,7 @@ function GuidedDock({
   otherCityName,
   onBack,
   onNext,
+  onSkipAndFinish,
   onSeal,
   onExploreOther,
 }: {
@@ -424,13 +446,16 @@ function GuidedDock({
   otherCityName: string;
   onBack: () => void;
   onNext: (next: CityChapter) => void;
+  onSkipAndFinish: () => void;
   onSeal: () => void;
   onExploreOther: () => void;
 }) {
   const idx = CITY_CHAPTERS.findIndex((c) => c.id === chapter);
   const prev = idx > 0 ? CITY_CHAPTERS[idx - 1] : null;
   const next = idx < CITY_CHAPTERS.length - 1 ? CITY_CHAPTERS[idx + 1] : null;
-  const ready = isStepComplete(chapter, draft);
+  const ready = isChapterComplete(chapter, draft);
+  const momentsUnpicked =
+    chapter === 'moments' && draft.experienceIds.length === 0 && !draft.skipActivities;
 
   const hint = (() => {
     switch (chapter) {
@@ -441,9 +466,9 @@ function GuidedDock({
       case 'dinner':
         return draft.dinnerId ? 'Table chosen — ready for moments' : 'Choose Friday’s dinner table';
       case 'moments':
-        return draft.experienceIds.length === 0
-          ? 'Pick 1 or 2 highlights, or continue open'
-          : `${draft.experienceIds.length} of ${MAX_EXPERIENCES} chosen — ready for your film`;
+        if (draft.skipActivities) return 'Activities skipped — wide open';
+        if (draft.experienceIds.length === 0) return 'Pick 1–2 or skip activities';
+        return `${draft.experienceIds.length} of ${MAX_EXPERIENCES} chosen — ready for your film`;
       case 'finale':
         return draft.sealed
           ? `${city.name} passport sealed`
@@ -453,16 +478,30 @@ function GuidedDock({
     }
   })();
 
-  const nextLabel = next
-    ? next.id === 'finale'
-      ? 'Watch Film & Pass'
-      : `Continue: ${next.label}`
-    : draft.sealed
-      ? `Explore ${otherCityName}`
-      : 'Seal My Passport';
+  let nextLong: string;
+  let nextShort: string;
+  if (chapter === 'moments') {
+    if (momentsUnpicked) {
+      nextLong = 'Skip & View Trip';
+      nextShort = 'Skip → Trip';
+    } else {
+      nextLong = 'Watch Film & Pass';
+      nextShort = 'Film & Pass';
+    }
+  } else if (next) {
+    nextLong = `Continue: ${next.label}`;
+    nextShort = next.label;
+  } else if (draft.sealed) {
+    nextLong = `Explore ${otherCityName}`;
+    nextShort = otherCityName;
+  } else {
+    nextLong = 'Seal My Passport';
+    nextShort = 'Seal Pass';
+  }
 
   const onPrimary = () => {
-    if (next) onNext(next.id);
+    if (momentsUnpicked) onSkipAndFinish();
+    else if (next) onNext(next.id);
     else if (draft.sealed) onExploreOther();
     else onSeal();
   };
@@ -470,23 +509,20 @@ function GuidedDock({
   return (
     <nav className="guided-dock no-print" aria-label="Guided step controls">
       <div className="guided-dock__inner">
-        <button
-          type="button"
-          className="btn btn--ghost guided-dock__back"
-          onClick={onBack}
-        >
+        <button type="button" className="btn btn--ghost guided-dock__back" onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
           {prev ? prev.label : 'Cities'}
         </button>
 
         <div className="guided-dock__meta">
           <span className="guided-dock__step">
-            Step {idx + 1} of {CITY_CHAPTERS.length}
+            <span className="guided-dock__step-word">Step </span>
+            {idx + 1} of {CITY_CHAPTERS.length}
           </span>
           <span className="guided-dock__dots" aria-hidden="true">
             {CITY_CHAPTERS.map((c, i) => {
               const active = i === idx;
-              const complete = isStepComplete(c.id, draft);
+              const complete = isChapterComplete(c.id, draft);
               return (
                 <span
                   key={c.id}
@@ -507,7 +543,8 @@ function GuidedDock({
           }`}
           onClick={onPrimary}
         >
-          {nextLabel}
+          <span className="guided-dock__next-long">{nextLong}</span>
+          <span className="guided-dock__next-short">{nextShort}</span>
           {chapter === 'finale' && !draft.sealed ? (
             <Sparkles aria-hidden="true" />
           ) : (
@@ -684,6 +721,7 @@ export default function App() {
               draft={draft}
               onPeek={setDossier}
               onToggleExperience={handleToggleExperience}
+              onToggleSkip={() => actions.setSkipActivities(cityId, !draft.skipActivities)}
               onSelectPin={openPin}
             />
           )}
@@ -703,10 +741,10 @@ export default function App() {
       </main>
 
       <footer className="colophon no-print">
-        <p className="colophon__mark">All my love, always — Christian</p>
+        <p className="colophon__mark">Thirty hours off duty — Christian</p>
         <p style={{ marginInline: 'auto' }}>
           Brittany · Mal · Jenna — Fri 12 &amp; Sat 13 March 2027. Both London &amp; Paris drafts
-          save automatically on this iPad.
+          save automatically on this device.
         </p>
       </footer>
 
@@ -717,6 +755,10 @@ export default function App() {
         otherCityName={otherCity.name}
         onBack={onDockBack}
         onNext={goChapter}
+        onSkipAndFinish={() => {
+          actions.setSkipActivities(cityId, true);
+          goChapter('finale');
+        }}
         onSeal={() => {
           actions.setSealed(cityId, true);
           showToast(`Passport sealed — ${city.name}, here we come.`);

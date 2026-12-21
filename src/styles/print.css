@@ -55,6 +55,8 @@
   .chapter-nav,
   .guided-progress,
   .guided-dock,
+  .skip-activities-card,
+  .dossier__grab,
   .trip-film,
   .budget-summary,
   .budget-meter,
@@ -166,6 +168,11 @@
     margin: 3mm 0;
     background: none;
     border-left: 1pt dashed #8f887a;
+  }
+
+  .boarding-pass__perf::before,
+  .boarding-pass__perf::after {
+    display: none !important;
   }
 
   .bp-code { font-size: 28pt; }

@@ -30,14 +30,14 @@ export const TRIP_META = {
   revealImage: '/images/reveal/christmas-table.jpg',
   revealVideo: '/videos/reveal-ambient.mp4',
   christmasNote: {
-    kicker: 'Christmas 2026 · A Private Invitation',
-    headline: 'Thirty Hours, Completely Yours',
-    salutation: 'My dearest Brittany,',
+    kicker: 'Christmas 2026 · From Christian',
+    headline: 'Thirty Hours Off Duty',
+    salutation: 'Brittany,',
     paragraphs: [
-      'Merry Christmas, love. Consider this your official boarding pass out of Amsterdam for thirty unhurried hours with Mal and Jenna — Friday morning, March 12 through Saturday afternoon, March 13, 2027.',
-      'No school runs, no bedtime negotiations, and zero alarms. Oliver, Luca, and Finn are completely covered at home with me — snacks stocked, stories queued, and strict orders against any group-chat emergencies.',
-      'You pick the city, how you travel, the townhouse suite, Friday night’s dinner table, and one or two favorite moments — with plenty of open hours baked in to wander, browse boutiques, and linger over coffee. London or Paris, it is entirely yours.',
+      'Merry Christmas. Here is your real gift: thirty hours completely off duty with Mal and Jenna — Friday morning, March 12 through Saturday afternoon, March 13, 2027.',
+      'No school runs, no bedtimes, no alarms, and zero group-chat emergencies. I’ve got Oliver, Luca, and Finn completely covered in Amsterdam.',
+      'Everything is taken care of. Pick London or Paris, train or flight, your hotel, and Friday dinner. Add an activity or two if you want — or skip the schedule altogether and just shop, eat, and breathe.',
     ],
-    signOff: 'All my love, always — Christian',
+    signOff: 'Enjoy the quiet. — Christian',
   },
 } as const;

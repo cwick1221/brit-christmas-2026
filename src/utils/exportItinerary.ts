@@ -14,6 +14,7 @@ export interface ItineraryExportPayload {
   dinner: DinnerOption | null;
   seatingTime: string | null;
   experiences: ExperienceOption[];
+  skipActivities?: boolean;
   days?: ItineraryDay[];
 }
 
@@ -21,15 +22,24 @@ export type ShareResult = 'shared' | 'copied' | 'failed';
 
 export function formatItineraryText(payload: ItineraryExportPayload): string {
   const { cityData, transit, hotel, dinner, seatingTime, experiences } = payload;
+  const skipActivities = payload.skipActivities ?? false;
   const days =
     payload.days ??
-    buildItinerary(cityData, transit, hotel, dinner, seatingTime, experiences);
+    buildItinerary(
+      cityData,
+      transit,
+      hotel,
+      dinner,
+      seatingTime,
+      experiences,
+      skipActivities
+    );
 
   const lines: string[] = [];
   const divider = '────────────────────────────────────────';
 
   lines.push(`BRITTANY'S ESCAPE — ${cityData.name.toUpperCase()}`);
-  lines.push('Christmas 2026 Gift Keepsake · 30-Hour Girls’ Overnight');
+  lines.push('Christmas 2026 Gift · 30 Hours Off Duty');
   lines.push(divider);
   lines.push('Travellers: Brittany, Mal & Jenna (Party of 3)');
   lines.push('Dates:      Friday, March 12 – Saturday, March 13, 2027');
@@ -84,6 +94,10 @@ export function formatItineraryText(payload: ItineraryExportPayload): string {
         lines.push(`              Map: ${exp.googleMapsUrl}`);
       }
     }
+  } else if (skipActivities) {
+    lines.push(
+      '• Schedule: Activities skipped — Travel, Hotel & Dinner only (wide open to shop & wander)'
+    );
   } else {
     lines.push('• Moments:  Completely unhurried — wandering, shopping & cafés');
   }
@@ -128,7 +142,9 @@ export function formatItineraryText(payload: ItineraryExportPayload): string {
   }
 
   lines.push('');
-  lines.push('Merry Christmas, Brittany — bags packed, boys covered. All my love, Christian x');
+  lines.push(
+    'Merry Christmas, Brittany — boys covered, thirty hours off duty. Enjoy the quiet. — Christian'
+  );
 
   return lines.join('\n');
 }

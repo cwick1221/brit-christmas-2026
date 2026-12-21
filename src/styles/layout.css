@@ -48,6 +48,7 @@
 /* ---- Chapters (01 Journey · 02 Suite · 03 Dinner · 04 Moments · 05 Pass) */
 .chapter {
   position: relative;
+  overflow-x: clip;
   padding-block: var(--section-y);
   scroll-margin-top: calc(var(--nav-h) + var(--safe-top));
 }
@@ -278,31 +279,55 @@
   .with-aside__aside { position: static; }
 }
 
+/* Clean 1-column rhythm below 768px */
 @media (max-width: 767px) {
-  .hotel-grid-3 { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
-}
-
-/* Phone fallback */
-@media (max-width: 640px) {
-  :root { --nav-h: 56px; }
   .venue-grid,
   .venue-grid--2,
   .hotel-grid-3,
   .grid--2,
   .grid--3,
-  .grid--4 { grid-template-columns: minmax(0, 1fr); }
+  .grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
+  }
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  :root {
+    --nav-h: 56px;
+    --section-y: clamp(2rem, 6vw, 2.75rem);
+  }
+  .app.has-guided-dock .app__main,
+  .app[data-city] .app__main {
+    padding-bottom: calc(96px + var(--safe-bottom));
+  }
   .chapter__head {
     grid-template-columns: 1fr;
     column-gap: 0;
+    row-gap: var(--sp-2);
+    margin-bottom: var(--sp-6);
+    padding-bottom: var(--sp-5);
   }
   .chapter__num {
     grid-row: auto;
-    font-size: 3.25rem;
+    font-size: 2.75rem;
+    line-height: 0.9;
   }
   .chapter__eyebrow,
   .chapter__title,
   .chapter__lede,
   .chapter__aside { grid-column: 1; }
+  .chapter__title {
+    font-size: clamp(1.9375rem, 7.6vw, 2.5rem);
+    line-height: 1.06;
+  }
+  .chapter__lede {
+    margin-top: var(--sp-1);
+    font-size: clamp(1.0625rem, 4.3vw, 1.2rem);
+    line-height: 1.42;
+  }
+  .chapter__body { gap: var(--sp-6); }
   .chapter__foot { flex-direction: column-reverse; align-items: stretch; }
   .dock { left: var(--sp-4); right: var(--sp-4); transform: none; justify-content: space-between; }
 }

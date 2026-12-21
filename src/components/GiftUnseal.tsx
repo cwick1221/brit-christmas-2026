@@ -96,17 +96,17 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
             <header className="unseal__intro">
               <p className="eyebrow">{note.kicker}</p>
               <h1 className="unseal__title">
-                For <em>Brittany</em>, with love
+                For <em>Brittany</em>
               </h1>
               <p className="unseal__hint">
-                {stage === 'sealed' ? 'Press the wax seal to open your gift' : 'Opening…'}
+                {stage === 'sealed' ? 'Tap the wax seal to open' : 'Opening…'}
               </p>
             </header>
 
             <div className="envelope">
               <div className="envelope__body" aria-hidden="true" />
               <div className="envelope__flap" aria-hidden="true" />
-              <div className="envelope__address" aria-hidden="true" style={{ bottom: '6%' }}>
+              <div className="envelope__address" aria-hidden="true">
                 <p className="envelope__to">For Brittany</p>
                 <p className="envelope__postmark">Amsterdam · 25 · XII · 2026 · Par Avion</p>
               </div>
@@ -134,18 +134,13 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
             ref={letterRef}
             tabIndex={-1}
             aria-labelledby="letter-heading"
-            style={{ paddingBlock: 'clamp(1.35rem, 2.8vh, 2.25rem)' }}
           >
             <span className="letter__fold" aria-hidden="true" />
             <span className="letter__fold" aria-hidden="true" />
 
-            <header className="letter__head" style={{ marginBottom: '0.85rem' }}>
+            <header className="letter__head">
               <div>
-                <span
-                  className="letter__monogram"
-                  aria-hidden="true"
-                  style={{ width: 42, height: 42, fontSize: '1.4rem', marginBottom: '0.45rem' }}
-                >
+                <span className="letter__monogram" aria-hidden="true">
                   B
                 </span>
               </div>
@@ -155,41 +150,31 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
               </h1>
             </header>
 
-            <p className="letter__salutation" style={{ marginBottom: '0.65rem' }}>
-              {note.salutation}
-            </p>
-            <div className="letter__body" style={{ gap: '0.65rem' }}>
-              <p>
-                Merry Christmas, my love — no school runs, no bedtime negotiations, no Oliver, Luca,
-                or Finn. I’ve got the boys completely covered at home. Grab Mal &amp; Jenna for 30
-                unhurried hours in London or Paris, March 12–13, 2027.
-              </p>
-              <p>
-                You choose the city, the journey, the boutique suite, Friday’s dinner table, and one
-                or two favourite moments — with plenty of open time left to wander and shop.
-              </p>
+            <p className="letter__salutation">{note.salutation}</p>
+            <div className="letter__body">
+              {note.paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
             </div>
 
-            <dl className="letter__details" style={{ margin: '0.9rem 0' }}>
-              <div className="letter__detail" style={{ paddingBlock: '0.6rem' }}>
+            <dl className="letter__details">
+              <div className="letter__detail">
                 <dt className="letter__detail-label">Travellers</dt>
                 <dd className="letter__detail-value">Brittany · Mal · Jenna</dd>
               </div>
-              <div className="letter__detail" style={{ paddingBlock: '0.6rem' }}>
+              <div className="letter__detail">
                 <dt className="letter__detail-label">Dates</dt>
                 <dd className="letter__detail-value">Fri 12 – Sat 13 March</dd>
               </div>
-              <div className="letter__detail" style={{ paddingBlock: '0.6rem' }}>
+              <div className="letter__detail">
                 <dt className="letter__detail-label">Destination</dt>
                 <dd className="letter__detail-value">London or Paris</dd>
               </div>
             </dl>
 
-            <p className="letter__signoff" style={{ marginTop: '0.65rem' }}>
-              {note.signOff}
-            </p>
+            <p className="letter__signoff">{note.signOff}</p>
 
-            <div className="letter__actions" style={{ marginTop: '1.15rem' }}>
+            <div className="letter__actions">
               <button type="button" className="btn btn--primary btn--lg" onClick={continueOn}>
                 Choose your city
                 <ArrowRight aria-hidden="true" />

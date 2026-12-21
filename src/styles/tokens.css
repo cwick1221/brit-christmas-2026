@@ -8,26 +8,26 @@
   --c-emerald: #1c342b;
   --c-emerald-700: #24443a;
   --c-emerald-500: #355c4d;
-  --c-ink: #17201c;
-  --c-ink-soft: #3a4540;
-  --c-ink-muted: #66706b;
+  --c-ink: #141d19;
+  --c-ink-soft: #2e3a34;
+  --c-ink-muted: #58635e;
   --c-linen: #fbf7f0;
   --c-parchment: #f3ece0;
   --c-parchment-deep: #e8dcc8;
   --c-brass: #b8924a;
   --c-brass-light: #d6b878;
-  --c-brass-deep: #8e6d31;
+  --c-brass-deep: #85642a;
   --c-seal: #7c2329;
   --c-seal-light: #a2353c;
   --c-seal-deep: #561419;
-  --c-sage: #6e8375;
+  --c-sage: #647a6c;
   --c-sage-light: #a9b8ad;
   --c-rose: #c58c87;
   --c-rose-light: #e6c4bf;
   --c-ochre: #c08a3e;
   --c-terracotta: #b0603f;
   --c-limestone: #ece3d3;
-  --c-espresso: #2b1f19;
+  --c-espresso: #241913;
   --c-champagne: #cfb27a;
   --c-white: #ffffff;
 
@@ -56,14 +56,16 @@
   --warn: var(--c-terracotta);
   --danger: var(--c-seal);
 
-  --rule: rgba(23, 32, 28, 0.14);
+  --rule: rgba(20, 29, 25, 0.14);
   --border-subtle: var(--rule);
-  --rule-strong: rgba(23, 32, 28, 0.28);
-  --rule-brass: rgba(184, 146, 74, 0.55);
-  --scrim: rgba(12, 18, 15, 0.55);
-  --scrim-heavy: rgba(8, 12, 10, 0.78);
-  --frost: rgba(251, 247, 240, 0.82);
-  --frost-strong: rgba(251, 247, 240, 0.94);
+  --rule-strong: rgba(20, 29, 25, 0.28);
+  --rule-brass: rgba(184, 146, 74, 0.58);
+  --scrim: rgba(10, 16, 13, 0.58);
+  --scrim-heavy: rgba(8, 12, 10, 0.8);
+  --frost: rgba(251, 247, 240, 0.9);
+  --frost-strong: rgba(255, 252, 246, 0.96);
+  --tint-selected: rgba(28, 52, 43, 0.055);
+  --tint-accent: rgba(184, 146, 74, 0.09);
 
   /* Pin colours (map, legend, timeline) */
   --kind-hotel: var(--c-emerald);
@@ -113,8 +115,8 @@
   --sp-11: 5rem;
   --sp-12: 6.5rem;
 
-  --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
-  --section-y: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  --gutter: clamp(1.125rem, 0.55rem + 2.6vw, 3rem);
+  --section-y: clamp(2.75rem, 1.75rem + 4.5vw, 6.25rem);
 
   --container: 1240px;
   --container-narrow: 760px;
@@ -140,11 +142,11 @@
 
   /* ---- Shadows — soft, paper-like -------------------------------------- */
   --sh-hair: 0 0 0 1px var(--rule);
-  --sh-1: 0 1px 2px rgba(23, 32, 28, 0.06), 0 1px 1px rgba(23, 32, 28, 0.04);
-  --sh-2: 0 2px 6px rgba(23, 32, 28, 0.06), 0 8px 24px -8px rgba(23, 32, 28, 0.12);
-  --sh-3: 0 4px 12px rgba(23, 32, 28, 0.08), 0 24px 48px -16px rgba(23, 32, 28, 0.22);
+  --sh-1: 0 1px 2px rgba(20, 29, 25, 0.06), 0 1px 1px rgba(20, 29, 25, 0.04);
+  --sh-2: 0 2px 6px rgba(20, 29, 25, 0.06), 0 8px 24px -8px rgba(20, 29, 25, 0.13);
+  --sh-3: 0 4px 12px rgba(20, 29, 25, 0.08), 0 24px 48px -16px rgba(20, 29, 25, 0.22);
   --sh-4: 0 10px 30px rgba(10, 14, 12, 0.18), 0 40px 80px -24px rgba(10, 14, 12, 0.38);
-  --sh-inset-paper: inset 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(23, 32, 28, 0.05);
+  --sh-inset-paper: inset 0 0 0 1px rgba(255, 255, 255, 0.68), inset 0 -1px 0 rgba(20, 29, 25, 0.05);
   --sh-seal:
     inset 0 2px 3px rgba(255, 190, 180, 0.35),
     inset 0 -4px 8px rgba(40, 4, 8, 0.55),
@@ -180,8 +182,8 @@
   --tex-linen: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='0.02 0.9' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.26  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23l)'/></svg>"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.9 0.02' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.26  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
   /* Rag-paper warmth — soft vignetted wash */
-  --tex-rag: radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
-    radial-gradient(90% 70% at 100% 100%, rgba(184, 146, 74, 0.07), transparent 60%),
+  --tex-rag: radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.58), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, rgba(184, 146, 74, 0.08), transparent 60%),
     radial-gradient(80% 60% at 0% 100%, rgba(110, 131, 117, 0.06), transparent 60%);
 
   color-scheme: light;
@@ -201,11 +203,16 @@
   --primary-hover: #24443a;
   --accent: #b8924a;
   --accent-light: #d6b878;
-  --accent-deep: #8e6d31;
+  --accent-deep: #85642a;
   --accent-2: #c08a3e;   /* ochre */
   --accent-3: #b0603f;   /* terracotta */
-  --ink: #17201c;
-  --ink-soft: #34413a;
+  --ink: #141d19;
+  --ink-soft: #2e3b34;
+  --ink-muted: #58645e;
+  --frost: rgba(251, 246, 236, 0.9);
+  --frost-strong: rgba(255, 252, 245, 0.96);
+  --tint-selected: rgba(28, 52, 43, 0.055);
+  --tint-accent: rgba(184, 146, 74, 0.09);
   --kind-hotel: #1c342b;
   --kind-dinner: #b0603f;
   --kind-experience: #b8924a;
@@ -218,24 +225,26 @@
   --bg-alt: #ece3d3;
   --bg-deep: #ddd0ba;
   --surface: #fdfaf4;
-  --primary: #2b1f19;
-  --primary-hover: #3d2d24;
+  --primary: #241913;
+  --primary-hover: #38271e;
   --on-primary: #f6f1e8;
   --accent: #cfb27a;
-  --accent-light: #e3cfa3;
-  --accent-deep: #9c7f45;
+  --accent-light: #e5d2aa;
+  --accent-deep: #8e7037;
   --accent-2: #c58c87;   /* dusty rose */
   --accent-3: #9a5b56;
-  --ink: #2b1f19;
-  --ink-soft: #4b3c33;
-  --ink-muted: #7a6c62;
-  --rule: rgba(43, 31, 25, 0.14);
+  --ink: #241913;
+  --ink-soft: #43342c;
+  --ink-muted: #6c5e54;
+  --rule: rgba(36, 25, 19, 0.14);
   --border-subtle: var(--rule);
-  --rule-strong: rgba(43, 31, 25, 0.28);
-  --rule-brass: rgba(207, 178, 122, 0.6);
-  --frost: rgba(246, 241, 232, 0.82);
-  --frost-strong: rgba(246, 241, 232, 0.94);
-  --kind-hotel: #2b1f19;
+  --rule-strong: rgba(36, 25, 19, 0.28);
+  --rule-brass: rgba(184, 152, 92, 0.62);
+  --frost: rgba(246, 241, 232, 0.9);
+  --frost-strong: rgba(253, 250, 244, 0.96);
+  --tint-selected: rgba(36, 25, 19, 0.05);
+  --tint-accent: rgba(207, 178, 122, 0.12);
+  --kind-hotel: #241913;
   --kind-dinner: #9a5b56;
   --kind-experience: #b89a5e;
   --city-mark: 'Paris';

@@ -80,8 +80,9 @@ export function BoardingPassFinale({
   );
 
   const days = useMemo(
-    () => buildItinerary(city, transit, hotel, dinner, seatingTime, experiences),
-    [city, transit, hotel, dinner, seatingTime, experiences],
+    () =>
+      buildItinerary(city, transit, hotel, dinner, seatingTime, experiences, draft.skipActivities),
+    [city, transit, hotel, dinner, seatingTime, experiences, draft.skipActivities],
   );
 
   const payload: ItineraryExportPayload = {
@@ -91,6 +92,7 @@ export function BoardingPassFinale({
     dinner,
     seatingTime,
     experiences,
+    skipActivities: draft.skipActivities,
     days,
   };
 
@@ -195,6 +197,7 @@ export function BoardingPassFinale({
             dinner={dinner}
             seatingTime={seatingTime}
             experiences={experiences}
+            skipActivities={draft.skipActivities}
           />
 
           {/* --------------------------------------------------------- Pass */}
@@ -295,9 +298,13 @@ export function BoardingPassFinale({
                   <dd className="bp-field__value">Fri 12 Mar · {transit?.outboundDepart ?? 'AM'}</dd>
                 </div>
                 <div className="bp-field">
-                  <dt className="bp-field__label">Highlights</dt>
+                  <dt className="bp-field__label">Schedule</dt>
                   <dd className="bp-field__value">
-                    {experiences.length} of {MAX_EXPERIENCES} chosen
+                    {draft.skipActivities
+                      ? 'Wide open (skipped)'
+                      : experiences.length === 0
+                        ? 'Open to wander'
+                        : `${experiences.length} of ${MAX_EXPERIENCES} chosen`}
                   </dd>
                 </div>
               </dl>

@@ -1,0 +1,289 @@
+/* ==========================================================================
+   layout.css — app shell, containers, chapters, grids, responsive frames
+   iPad-first: landscape 1180×820 / 1366×1024, portrait 820×1180, mobile fallback
+   ========================================================================== */
+
+.app {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background-color: var(--bg);
+  background-image: var(--tex-grain), var(--tex-rag);
+  transition: background-color var(--dur-slow) var(--ease-out);
+}
+
+.app__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--sp-11) + var(--safe-bottom));
+}
+
+/* ---- Containers -------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.container--narrow { max-width: calc(var(--container-narrow) + var(--gutter) * 2); }
+.container--wide { max-width: calc(var(--container-wide) + var(--gutter) * 2); }
+.container--bleed { max-width: none; padding-inline: 0; }
+
+/* ---- Chapters (01 Journey · 02 Suite · 03 Dinner · 04 Moments · 05 Pass) */
+.chapter {
+  position: relative;
+  padding-block: var(--section-y);
+  scroll-margin-top: calc(var(--nav-h) + var(--safe-top));
+}
+
+.chapter + .chapter {
+  border-top: 1px solid var(--rule);
+}
+
+.chapter--alt {
+  background-color: var(--bg-alt);
+  background-image: var(--tex-linen), var(--tex-grain);
+}
+
+.chapter--dark {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  --ink: var(--c-linen);
+  --ink-soft: rgba(251, 247, 240, 0.82);
+  --ink-muted: rgba(251, 247, 240, 0.6);
+  --rule: rgba(251, 247, 240, 0.16);
+  --rule-strong: rgba(251, 247, 240, 0.3);
+}
+
+.chapter__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--sp-7);
+  row-gap: var(--sp-3);
+  align-items: end;
+  margin-bottom: var(--sp-9);
+  padding-bottom: var(--sp-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapter__num {
+  grid-row: span 2;
+  align-self: start;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 0.82;
+  color: var(--accent);
+  font-variant-numeric: lining-nums;
+}
+
+.chapter__eyebrow {
+  grid-column: 2;
+}
+
+.chapter__title {
+  grid-column: 2;
+  font-size: var(--fs-4xl);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.chapter__lede {
+  grid-column: 2;
+  margin-top: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  max-width: 58ch;
+}
+
+.chapter__aside {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.chapter__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.chapter__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: var(--sp-9);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--rule);
+}
+
+/* ---- Flow primitives --------------------------------------------------- */
+.stack { display: flex; flex-direction: column; gap: var(--stack-gap, var(--sp-4)); }
+.stack--sm { --stack-gap: var(--sp-2); }
+.stack--lg { --stack-gap: var(--sp-7); }
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--sp-3));
+}
+
+.cluster--between { justify-content: space-between; }
+.cluster--end { justify-content: flex-end; }
+
+.grid {
+  display: grid;
+  gap: var(--grid-gap, var(--sp-6));
+}
+
+.grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Venue grid: 3-up landscape, 2-up portrait, 1-up phone */
+.venue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-7) var(--sp-6);
+}
+
+.venue-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Feature layout: one hero card + supporting list */
+.feature-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+/* Editorial split: text column + media column */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-9);
+  align-items: center;
+}
+
+.split--reverse > :first-child { order: 2; }
+
+/* Sticky aside for map on landscape */
+.with-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+.with-aside__aside {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--safe-top) + var(--sp-6));
+}
+
+/* Floating bottom dock (drawer toggle, primary next-step) */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--sp-5) + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: calc(var(--z-nav) - 1);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--frost-strong);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-3);
+}
+
+/* Footer colophon */
+.colophon {
+  padding: var(--sp-10) var(--gutter) calc(var(--sp-10) + var(--safe-bottom));
+  text-align: center;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wide);
+}
+
+.colophon__mark {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--fs-2xl);
+  color: var(--accent-deep);
+  letter-spacing: 0;
+  margin-bottom: var(--sp-2);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+/* Large iPad Pro landscape 1366 */
+@media (min-width: 1300px) {
+  .venue-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* iPad landscape 1024–1299 (1180) */
+@media (min-width: 1024px) and (max-width: 1299px) {
+  .venue-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-5); }
+  .with-aside { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+
+/* iPad portrait 820 / small landscape */
+@media (max-width: 1023px) {
+  .venue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature-split,
+  .split { grid-template-columns: minmax(0, 1fr); gap: var(--sp-7); }
+  .split--reverse > :first-child { order: 0; }
+  .with-aside { grid-template-columns: minmax(0, 1fr); }
+  .with-aside__aside { position: static; }
+}
+
+/* Phone fallback */
+@media (max-width: 640px) {
+  :root { --nav-h: 56px; }
+  .venue-grid,
+  .venue-grid--2,
+  .grid--2,
+  .grid--3,
+  .grid--4 { grid-template-columns: minmax(0, 1fr); }
+  .chapter__head {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+  }
+  .chapter__num {
+    grid-row: auto;
+    font-size: 3.25rem;
+  }
+  .chapter__eyebrow,
+  .chapter__title,
+  .chapter__lede,
+  .chapter__aside { grid-column: 1; }
+  .chapter__foot { flex-direction: column-reverse; align-items: stretch; }
+  .dock { left: var(--sp-4); right: var(--sp-4); transform: none; justify-content: space-between; }
+}
+
+/* Short landscape (iPad 1180×820 with keyboard / split view) */
+@media (max-height: 700px) and (orientation: landscape) {
+  :root { --section-y: clamp(2.5rem, 1.5rem + 3vw, 4rem); }
+}

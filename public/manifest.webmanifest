@@ -1,0 +1,31 @@
+{
+  "name": "Brittany's Escape — London or Paris",
+  "short_name": "Brittany's Escape",
+  "description": "A curated 30-hour girls' overnight escape to London or Paris for Brittany, Mal & Jenna — Christmas 2026.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1C342B",
+  "background_color": "#FBF7F0",
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

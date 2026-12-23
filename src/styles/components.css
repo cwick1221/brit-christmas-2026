@@ -65,11 +65,12 @@
   text-align: center;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--sp-2);
 }
 
 .unseal__intro .eyebrow {
-  color: rgba(251, 247, 240, 0.7);
+  color: rgba(251, 247, 240, 0.78);
   justify-content: center;
 }
 
@@ -80,17 +81,54 @@
   line-height: 1.04;
   color: var(--c-linen);
   letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+  /* soft candle-scrim halo — keeps the hairline serif crisp over flame highlights */
+  text-shadow: 0 2px 28px rgba(6, 9, 8, 0.55);
 }
 
 .unseal__title em {
   color: var(--c-brass-light);
 }
 
+/* "From your boys: …" — warm editorial byline under the headline */
+.unseal__from {
+  max-width: min(100%, 38rem);
+  margin: 0 auto;
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 1rem + 0.62vw, 1.4375rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.006em;
+  color: rgba(251, 247, 240, 0.92);
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(6, 9, 8, 0.6), 0 0 18px rgba(6, 9, 8, 0.5);
+}
+
 .unseal__hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
   font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-lg);
-  color: rgba(251, 247, 240, 0.72);
+  color: rgba(214, 184, 120, 0.9);
+  text-shadow: 0 1px 10px rgba(6, 9, 8, 0.6);
+}
+
+/* hairline brass rules frame the call-to-action like a letterpress flourish */
+.unseal__hint::before,
+.unseal__hint::after {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 184, 120, 0.65));
+}
+
+.unseal__hint::after {
+  background: linear-gradient(90deg, rgba(214, 184, 120, 0.65), transparent);
 }
 
 .unseal__skip {
@@ -104,7 +142,7 @@
 .envelope {
   position: relative;
   width: min(86vw, 560px);
-  aspect-ratio: 1.55 / 1;
+  aspect-ratio: 1.42 / 1;
   transform-style: preserve-3d;
   filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
 }
@@ -146,7 +184,7 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 58%;
+  height: 50%;
   transform-origin: top center;
   transform: rotateX(0deg);
   transition: transform var(--dur-cinema) var(--ease-in-out) 120ms;
@@ -168,8 +206,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 14%;
+  bottom: 9%;
   z-index: 2;
+  padding-inline: var(--sp-6);
   text-align: center;
   color: var(--c-ink);
   font-family: var(--font-display);
@@ -179,23 +218,49 @@
   font-style: italic;
   font-size: var(--fs-2xl);
   line-height: 1.1;
+  letter-spacing: 0.004em;
   color: var(--c-emerald);
+  text-wrap: balance;
 }
 
 .envelope__postmark {
+  max-width: none; /* opt out of base p 68ch cap, which pushed the line off-centre */
   margin-top: var(--sp-2);
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
+  line-height: 1.45;
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
   color: var(--c-ink-muted);
+  text-wrap: balance;
+}
+
+/* hand-ruled brass hairlines either side of the postmark line */
+.envelope__postmark::before,
+.envelope__postmark::after {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  margin-inline: var(--sp-2);
+  vertical-align: middle;
+  transform: translateY(-1px);
+  background: rgba(133, 100, 42, 0.42);
+}
+
+/* Optional JSX hooks: wrap the boys' names in these spans so a wrap always
+   breaks after "From your boys:" / "From your boys ·" — never mid-list. */
+.unseal__from-names,
+.envelope__postmark-names,
+.letter__signoff-names {
+  display: inline-block;
 }
 
 /* Wax seal ------------------------------------------------------------ */
 .wax-seal {
   position: absolute;
   left: 50%;
-  top: 58%;
+  top: 47%;
   z-index: 5;
   width: clamp(96px, 18vw, 132px);
   aspect-ratio: 1;
@@ -432,6 +497,7 @@
   font-size: var(--fs-lg);
   color: var(--c-emerald);
   text-align: right;
+  text-wrap: balance;
 }
 
 .letter__actions {
@@ -455,6 +521,10 @@
       calc(var(--sp-4) + var(--safe-bottom))
       calc(var(--gutter) + var(--safe-left));
   }
+  .unseal__backdrop,
+  .unseal__vignette {
+    position: fixed;
+  }
   .unseal__skip {
     position: static;
     align-self: flex-end;
@@ -468,34 +538,46 @@
   .unseal__title {
     font-size: clamp(2.125rem, 8.8vw, 2.75rem);
   }
+  .unseal__from {
+    font-size: clamp(1.125rem, 4.9vw, 1.25rem);
+    line-height: 1.28;
+  }
   .unseal__hint {
     font-size: var(--fs-md);
   }
   .envelope {
     width: min(90vw, 400px);
-    aspect-ratio: 1.4 / 1;
+    aspect-ratio: 1.32 / 1;
   }
   .envelope__flap {
-    height: 50%;
+    height: 46%;
   }
   .wax-seal {
-    top: 50%;
+    top: 44%;
     width: clamp(74px, 20vw, 94px);
   }
   .wax-seal__letter {
     font-size: clamp(2rem, 7vw, 2.6rem);
   }
   .envelope__address {
-    bottom: 8% !important;
-    padding-inline: var(--sp-4);
+    bottom: 7% !important;
+    padding-inline: var(--sp-3);
   }
   .envelope__to {
-    font-size: clamp(1.25rem, 5vw, 1.55rem);
+    font-size: clamp(1.3125rem, 5.4vw, 1.5625rem);
   }
   .envelope__postmark {
-    margin-top: 3px;
-    font-size: 9px;
-    letter-spacing: 0.14em;
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: 0.13em;
+  }
+  .envelope__postmark::before,
+  .envelope__postmark::after {
+    display: none;
+  }
+  .envelope__postmark-names {
+    display: block;
   }
   .letter {
     width: 100%;
@@ -593,7 +675,7 @@
   background: linear-gradient(180deg, rgba(8, 12, 10, 0.72), transparent);
 }
 
-.gateway__header .eyebrow { color: rgba(251, 247, 240, 0.78); }
+.gateway__header .eyebrow { color: rgba(251, 247, 240, 0.78); text-wrap: balance; justify-content: center; }
 
 .gateway__title {
   font-family: var(--font-display);
@@ -3525,6 +3607,7 @@ g.city-map__tooltip {
 
 /* Stub contents */
 .boarding-pass__stub .bp-code { font-size: var(--fs-3xl); }
+.boarding-pass__stub .bp-field__value { text-wrap: balance; }
 
 .boarding-pass__barcode {
   height: 64px;

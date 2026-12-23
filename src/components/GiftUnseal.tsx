@@ -27,6 +27,19 @@ const STATE_CLASS: Record<Stage, string> = {
   leaving: 'is-opened is-reading is-leaving',
 };
 
+const renderWithNames = (text: string, sep: string, namesClass: string) => {
+  const idx = text.indexOf(sep);
+  if (idx === -1) return text;
+  const lead = text.slice(0, idx + sep.length);
+  const names = text.slice(idx + sep.length);
+  return (
+    <>
+      {lead}
+      <span className={namesClass}>{names}</span>
+    </>
+  );
+};
+
 export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProps) {
   const [stage, setStage] = useState<Stage>(alreadyOpened ? 'letter' : 'sealed');
   const timers = useRef<number[]>([]);
@@ -71,7 +84,7 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
   const showLetter = stage === 'letter' || stage === 'leaving';
 
   return (
-    <section className={`unseal ${stateClass}`.trim()} aria-label="A Christmas letter for Brittany">
+    <section className={`unseal ${stateClass}`.trim()} aria-label="A Christmas card for Brittany">
       <video
         className="unseal__backdrop"
         autoPlay
@@ -96,10 +109,13 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
         {!showLetter && (
           <>
             <header className="unseal__intro">
-              <p className="eyebrow">{note.kicker}</p>
+              <p className="eyebrow">{note.cardEyebrow}</p>
               <h1 className="unseal__title">
-                For <em>Brittany</em>
+                Merry Christmas, <em>Brittany</em>
               </h1>
+              <p className="unseal__from">
+                {renderWithNames(note.cardFrom, ': ', 'unseal__from-names')}
+              </p>
               <p className="unseal__hint">
                 {stage === 'sealed' ? 'Tap the wax seal to open' : 'Opening…'}
               </p>
@@ -109,14 +125,16 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
               <div className="envelope__body" aria-hidden="true" />
               <div className="envelope__flap" aria-hidden="true" />
               <div className="envelope__address" aria-hidden="true">
-                <p className="envelope__to">For Brittany</p>
-                <p className="envelope__postmark">Amsterdam · 25 · XII · 2026 · Par Avion</p>
+                <p className="envelope__to">{note.cardTitle}</p>
+                <p className="envelope__postmark">
+                  {renderWithNames(note.envelopePostmark, ' · ', 'envelope__postmark-names')}
+                </p>
               </div>
               <button
                 type="button"
                 className="wax-seal"
                 onClick={breakSeal}
-                aria-label="Break the wax seal and open Christian’s Christmas letter"
+                aria-label="Break the wax seal and open your Christmas card from Christian, Oliver, Luca, and Finn"
                 disabled={stage !== 'sealed'}
               >
                 <span className="wax-seal__halo" aria-hidden="true" />
@@ -174,7 +192,9 @@ export function GiftUnseal({ alreadyOpened, onOpen, onContinue }: GiftUnsealProp
               </div>
             </dl>
 
-            <p className="letter__signoff">{note.signOff}</p>
+            <p className="letter__signoff">
+              {renderWithNames(note.signOff, ' — ', 'letter__signoff-names')}
+            </p>
 
             <div className="letter__actions">
               <button type="button" className="btn btn--primary btn--lg" onClick={continueOn}>

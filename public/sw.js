@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const SHELL_CACHE = `brittany-escape-${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `brittany-escape-${CACHE_VERSION}-runtime`;
 

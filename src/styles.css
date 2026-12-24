@@ -252,7 +252,10 @@ a {
   transform: translateY(-14vh) scale(1.12);
   opacity: 0;
 }
+/* Above the envelope's shadow. */
 .envelope .btn {
+  position: relative;
+  z-index: 1;
   transition: opacity 0.3s;
 }
 .envelope.is-leaving .btn {
@@ -1226,6 +1229,7 @@ a {
 }
 @media (min-width: 700px) and (orientation: portrait) {
   .letter {
+    padding-block: calc(var(--top) + 36px) calc(var(--bottom) + 24px);
     align-content: center;
     gap: 36px;
   }
@@ -1249,7 +1253,7 @@ a {
     height: auto;
   }
   .letter__posters img {
-    width: 34vw;
+    width: 28vw;
   }
   .panel.is-open .panel__name {
     font-size: 52px;
@@ -1312,7 +1316,8 @@ a {
   .panel.is-open::after {
     background: linear-gradient(to right, var(--ink) 43%, rgb(22 20 46 / 0) 72%);
   }
-  .panel.is-open .panel__line {
+  .panel.is-open .panel__line,
+  .panel.is-open .panel__order {
     max-width: 21em;
   }
 }

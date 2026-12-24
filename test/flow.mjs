@@ -248,6 +248,11 @@ await clear();
   await start(/Paris/);
   for (const go of ['Go this way', 'This is my room', 'Eat here', 'Send it to Christian']) await tap(go);
   await page.getByText('hasn’t reached Christian yet').waitFor();
+  // It must not look finished, and what to do next must be on the screen.
+  assert.equal(await page.getByText('Off duty').count(), 0);
+  await page.waitForTimeout(200);
+  const next = await page.getByRole('heading', { name: 'One more step' }).boundingBox();
+  assert.ok(next.y >= 0 && next.y < 844, 'the next step is in view');
   await look('sent-waiting');
   await page.reload();
   await page.getByText('hasn’t reached Christian yet').waitFor();

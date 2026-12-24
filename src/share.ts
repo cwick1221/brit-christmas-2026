@@ -8,7 +8,7 @@ export function shareText(c: City, d: Draft, note = ''): string {
   return [
     `${c.name}, March 12 to 13, 2027`,
     journey?.trip && `Out: ${journey.trip.out.how}, Friday ${journey.trip.out.leave}`,
-    hotel && `Room: ${hotel.name}, ${hotel.area}`,
+    hotel && `My room: ${hotel.name}, ${hotel.area}`,
     dinner && `Dinner: ${dinner.name}, Friday ${d.time ?? 'evening'}`,
     journey?.trip &&
       `Back: ${journey.trip.back.how}, Saturday ${journey.trip.back.leave.toLowerCase()}, home by ${journey.trip.back.arrive}`,

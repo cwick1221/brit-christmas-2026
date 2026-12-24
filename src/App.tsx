@@ -95,7 +95,7 @@ export default function App() {
         {isPart(screen) ? (
           <h1 className="bar__title">{ASK[screen].title}</h1>
         ) : (
-          <p className="bar__title">Your trip</p>
+          <p className="bar__title">{state.sent ? 'Your trip' : 'Check it, then send it'}</p>
         )}
         <nav className="bar__steps" aria-label="Steps">
           {PARTS.map((p) => (

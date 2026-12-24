@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { answerSaved, onSaved } from '../log';
-import { CITIES, fromHotel, mapLink, OTHER, type CityId, type Idea, type Part } from '../data';
+import { CITIES, mapLink, OTHER, type CityId, type Idea, type Part } from '../data';
 import { picksKey, type State } from '../store';
 import { shareText, share } from '../share';
 
@@ -22,6 +22,7 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
   const saved = useSyncExternalStore(onSaved, answerSaved);
   const [shared, setShared] = useState('');
   const ticket = useRef<HTMLElement>(null);
+  const after = useRef<HTMLElement>(null);
 
   const journey = c.journey.find((o) => o.id === d.journey);
   const hotel = c.hotel.find((o) => o.id === d.hotel);
@@ -36,7 +37,6 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
   const settled = sent && !editing;
   const { out, back } = journey.trip;
   const ideas = [...(c.nearby[hotel.id] ?? []), ...c.anywhere];
-  const walk = fromHotel(hotel, dinner);
 
   const send = async () => {
     setSending(true);
@@ -44,7 +44,11 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
     setSending(false);
     setEditing(false);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ticket.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    // Show the stamp when it landed, or what to do next when it didn't, once the page has redrawn.
+    const next = answerSaved() ? ticket : after;
+    requestAnimationFrame(() =>
+      next.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }),
+    );
   };
 
   const onShare = async () => {
@@ -59,9 +63,11 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
         <strong>{what}</strong>
         <span>{where}</span>
       </span>
-      <button type="button" className="row__change" onClick={() => onChange(part)}>
-        Change<span className="sr-only"> {what}</span>
-      </button>
+      {key !== 'back' && (
+        <button type="button" className="row__change" onClick={() => onChange(part)}>
+          Change<span className="sr-only"> {what}</span>
+        </button>
+      )}
     </li>
   );
 
@@ -102,7 +108,7 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
             <h1>{c.name}</h1>
             <p>Brittany, Mal, and Jenna</p>
           </div>
-          {sent && (
+          {sent && saved && (
             <p className="stamp" aria-hidden="true">
               Off duty
               <span>March 12–13, 2027</span>
@@ -113,14 +119,9 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
           <h2>Friday, March 12</h2>
           <ol>
             {row(out.leave, out.how, `Arrives ${out.arrive}, ${out.to}`, 'journey', 'out')}
-            {row('Then', hotel.name, `Your own room, ${hotel.area}`, 'hotel')}
-            {free('Afternoon', 'All yours', 'Nobody needs a snack')}
-            {row(
-              d.time ?? 'Evening',
-              dinner.name,
-              ['With Mal and Jenna', walk].filter(Boolean).join('. '),
-              'dinner',
-            )}
+            {row('Then', hotel.name, `${hotel.area}. Your own room`, 'hotel')}
+            {free('Afternoon', 'All yours', 'Nothing planned, on purpose')}
+            {row(d.time ?? 'Evening', dinner.name, 'With Mal and Jenna', 'dinner')}
           </ol>
           <h2>Saturday, March 13</h2>
           <ol>
@@ -131,7 +132,7 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
         </div>
       </article>
 
-      <section className="send" aria-live="polite">
+      <section className="send" aria-live="polite" ref={after}>
         {settled ? (
           <>
             <h2>{saved ? 'Christian’s on it' : 'One more step'}</h2>
@@ -188,7 +189,7 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
 
       <section className="ideas">
         <h2>If you feel like it</h2>
-        <p>Nothing booked and nothing to decide. Good things near {hotel.name}, for when you want them.</p>
+        <p>Nothing booked and nothing to decide. Some are close to {hotel.name}, and some are worth a trip across town.</p>
         <div className="ideas__lists">
           {list('Just you', 'you')}
           {list('With Mal and Jenna', 'three')}

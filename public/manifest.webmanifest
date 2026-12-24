@@ -1,14 +1,17 @@
 {
-  "name": "Brittany's Escape — London or Paris",
-  "short_name": "Brittany's Escape",
-  "description": "A curated 30-hour girls' overnight escape to London or Paris for Brittany, Mal & Jenna — Christmas 2026.",
+  "name": "For Brittany",
+  "short_name": "For Brittany",
+  "description": "London or Paris, March 12 to 13, 2027.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#1C342B",
-  "background_color": "#FBF7F0",
-  "categories": ["travel", "lifestyle"],
+  "theme_color": "#16142e",
+  "background_color": "#16142e",
+  "categories": [
+    "travel",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/icons/apple-touch-icon.png",

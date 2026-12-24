@@ -145,22 +145,35 @@ function touch() {
   schedule();
 }
 
-/** Continue the last run, or start a new one after half an hour away. */
-export function startRun(s: State) {
-  const last = runs[0];
+const recent = (r: Kept) => Date.now() - Date.parse(r.updatedAt) < IDLE_MS;
+
+/**
+ * Continues the last run, or starts a new one after half an hour away. Safe to call from
+ * anywhere: a screen can report what it shows before the app itself has finished starting.
+ */
+function resume(first: Step['did']) {
+  if (current && recent(current)) return;
+  const last = current ?? runs[0];
   const ended = get(ENDED) === '1';
   put(ENDED, '0');
-  if (last && !ended && Date.now() - Date.parse(last.updatedAt) < IDLE_MS) current = last;
-  else {
-    begin(s.screen === 'open' ? 'opened' : 'came back');
-    current!.picks = picksOf(s);
-    touch();
+  if (last && !ended && recent(last)) {
+    current = last;
+    return;
   }
+  const picks = current?.picks ?? {};
+  begin(first);
+  current!.picks = picks;
+}
+
+export function startRun(s: State) {
+  resume(s.screen === 'open' ? 'opened' : 'came back');
+  current!.picks = picksOf(s);
+  touch();
   void flush();
 }
 
 export function record(step: Omit<Step, 'at'>) {
-  if (!current || Date.now() - Date.parse(current.updatedAt) > IDLE_MS) begin('came back');
+  resume('came back');
   const run = current!;
   const prev = run.steps[run.steps.length - 1];
   const repeat =

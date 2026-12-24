@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { CITIES, type CityId, type Part } from './data';
+import { CITIES, PARTS, type CityId, type Part } from './data';
 
 export type Screen = 'open' | 'letter' | 'cities' | Part | 'trip';
 
@@ -8,9 +8,6 @@ export interface Draft {
   hotel: string | null;
   dinner: string | null;
   time: string | null;
-  extras: string[];
-  /** True once the extras step has been answered, including with "nothing planned". */
-  extrasDone: boolean;
 }
 
 export interface Sent {
@@ -32,24 +29,19 @@ export interface State {
 export type Action =
   | { type: 'go'; screen: Screen }
   | { type: 'city'; city: CityId }
-  | { type: 'pick'; part: 'journey' | 'hotel' | 'dinner'; id: string; time?: string | null }
+  | { type: 'pick'; part: Part; id: string; time?: string | null }
   | { type: 'time'; time: string }
-  | { type: 'toggleExtra'; id: string }
-  | { type: 'finishExtras'; none?: boolean }
   | { type: 'note'; note: string }
   | { type: 'sent'; at: string };
 
-const KEY = 'escape:v6';
-const ORDER: Part[] = ['journey', 'hotel', 'dinner', 'extras'];
-const SCREENS: Screen[] = ['open', 'letter', 'cities', ...ORDER, 'trip'];
+const KEY = 'escape:v7';
+const SCREENS: Screen[] = ['open', 'letter', 'cities', ...PARTS, 'trip'];
 
 const emptyDraft = (): Draft => ({
   journey: null,
   hotel: null,
   dinner: null,
   time: null,
-  extras: [],
-  extrasDone: false,
 });
 
 const fresh = (): State => ({
@@ -60,17 +52,13 @@ const fresh = (): State => ({
   sent: null,
 });
 
-export const dayOf = (city: CityId, id: string) =>
-  CITIES[city].extras.find((o) => o.id === id)?.day;
-
-export const isDone = (d: Draft, part: Part): boolean =>
-  part === 'extras' ? d.extrasDone : d[part] !== null;
+export const isDone = (d: Draft, part: Part): boolean => d[part] !== null;
 
 /** The first unanswered step, or the ticket when everything is answered. */
-export const nextScreen = (d: Draft): Screen => ORDER.find((p) => !isDone(d, p)) ?? 'trip';
+export const nextScreen = (d: Draft): Screen => PARTS.find((p) => !isDone(d, p)) ?? 'trip';
 
 export const picksKey = (city: CityId, d: Draft): string =>
-  JSON.stringify([city, d.journey, d.hotel, d.dinner, d.time, d.extras]);
+  JSON.stringify([city, d.journey, d.hotel, d.dinner, d.time]);
 
 export function reduce(s: State, a: Action): State {
   const draft = s.city ? s.drafts[s.city] : null;
@@ -90,23 +78,6 @@ export function reduce(s: State, a: Action): State {
     }
     case 'time':
       return draft ? withDraft({ ...draft, time: a.time }) : s;
-    case 'toggleExtra': {
-      if (!draft) return s;
-      const has = draft.extras.includes(a.id);
-      const day = dayOf(s.city!, a.id);
-      // One plan a day: a second one for the same day takes the first one's place.
-      return withDraft({
-        ...draft,
-        extras: has
-          ? draft.extras.filter((x) => x !== a.id)
-          : [...draft.extras.filter((x) => dayOf(s.city!, x) !== day), a.id],
-      });
-    }
-    case 'finishExtras': {
-      if (!draft) return s;
-      const d = { ...draft, extrasDone: true, extras: a.none ? [] : draft.extras };
-      return withDraft(d, nextScreen(d));
-    }
     case 'note':
       return { ...s, note: a.note };
     case 'sent':
@@ -138,8 +109,6 @@ export function restore(raw: string | null): State {
         hotel: known('hotel', x?.hotel),
         dinner,
         time: time && times.includes(time) ? time : (times[0] ?? null),
-        extras: Array.isArray(x?.extras) ? x.extras.filter((e) => known('extras', e)) : [],
-        extrasDone: x?.extrasDone === true,
       };
     };
     const city = v.city === 'london' || v.city === 'paris' ? v.city : null;

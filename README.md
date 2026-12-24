@@ -1,7 +1,7 @@
 # For Brittany
 
-One gift, opened on an iPad: pick London or Paris, how to get there, a hotel, Friday dinner, and
-maybe a plan. It ends in a ticket. Every run-through is logged.
+One gift, opened on an iPad: pick London or Paris, how to get there, a room, and Friday dinner. It ends
+in a ticket with a few suggestions near the hotel. Every run-through is logged.
 
 ## Turn on the log (once, about five minutes)
 

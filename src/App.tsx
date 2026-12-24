@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { CITIES, PARTS, type Part } from './data';
-import { dayOf, isDone, useStore, type Screen } from './store';
+import { CITIES, fromHotel, PARTS, type Part } from './data';
+import { isDone, useStore, type Screen } from './store';
 import { flush, record, sendFinal, startRun, syncPicks, watchConnection } from './log';
 import { Envelope, Letter } from './screens/Opening';
 import { Cities } from './screens/Cities';
@@ -9,10 +9,9 @@ import { Picker } from './screens/Picker';
 import { Ticket } from './screens/Ticket';
 
 const ASK: Record<Part, { title: string; verb: string }> = {
-  journey: { title: 'Train or plane?', verb: 'Go this way' },
-  hotel: { title: 'Where are you sleeping?', verb: 'Stay here' },
-  dinner: { title: 'Friday dinner?', verb: 'Eat here' },
-  extras: { title: 'Any plans?', verb: 'Add it' },
+  journey: { title: 'How do you want to get there?', verb: 'Go this way' },
+  hotel: { title: 'A room of your own', verb: 'This is my room' },
+  dinner: { title: 'Dinner with Mal and Jenna', verb: 'Eat here' },
 };
 
 const isPart = (s: Screen): s is Part => (PARTS as readonly string[]).includes(s);
@@ -77,6 +76,7 @@ export default function App() {
 
   const c = CITIES[city];
   const d = state.drafts[city];
+  const room = c.hotel.find((o) => o.id === d.hotel);
   const complete = PARTS.every((p) => isDone(d, p));
 
   const goBack = () => {
@@ -128,45 +128,24 @@ export default function App() {
             title={ASK[screen].title}
             verb={ASK[screen].verb}
             options={c[screen]}
-            chosen={screen === 'extras' ? d.extras : [d[screen] ?? '']}
+            chosen={d[screen]}
             time={screen === 'dinner' ? d.time : undefined}
-            multi={screen === 'extras'}
-            swaps={(o) =>
-              screen === 'extras' && d.extras.some((x) => x !== o.id && dayOf(city, x) === o.day)
-            }
+            hint={screen === 'dinner' ? (o) => fromHotel(room, o) : undefined}
             onLook={(o) => record({ did: 'looked at', city, part: screen, what: o.name })}
             onTime={(o, time) => {
               record({ did: 'picked', city, part: screen, what: `${o.name}, ${time}` });
               dispatch({ type: 'time', time });
             }}
             onChoose={(o, time) => {
-              const removing = screen === 'extras' && d.extras.includes(o.id);
               record({
-                did: removing ? 'removed' : 'picked',
+                did: 'picked',
                 city,
                 part: screen,
                 what: time ? `${o.name}, ${time}` : o.name,
               });
-              if (screen === 'extras') dispatch({ type: 'toggleExtra', id: o.id });
-              else dispatch({ type: 'pick', part: screen, id: o.id, time });
+              dispatch({ type: 'pick', part: screen, id: o.id, time });
             }}
           />
-          {screen === 'extras' && (
-            <div className="finish">
-              <button
-                type="button"
-                className={`btn btn--big ${d.extras.length ? 'btn--yellow' : 'btn--white'}`}
-                onClick={() => {
-                  if (!d.extras.length) {
-                    record({ did: 'picked', city, part: 'extras', what: 'Nothing planned' });
-                  }
-                  dispatch({ type: 'finishExtras', none: d.extras.length === 0 });
-                }}
-              >
-                {d.extras.length ? 'See my ticket' : 'Nothing planned, thanks'}
-              </button>
-            </div>
-          )}
         </main>
       ) : (
         <Ticket

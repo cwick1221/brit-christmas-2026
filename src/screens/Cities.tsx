@@ -1,7 +1,5 @@
-import { CITIES, CITY_IDS, type CityId } from '../data';
+import { CITIES, CITY_IDS, PARTS, type CityId } from '../data';
 import { isDone, type State } from '../store';
-
-const PARTS = ['journey', 'hotel', 'dinner', 'extras'] as const;
 
 export function Cities({ state, onPick }: { state: State; onPick: (c: CityId) => void }) {
   return (

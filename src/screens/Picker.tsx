@@ -5,13 +5,12 @@ import type { Option } from '../data';
 interface Props {
   title: string;
   options: Option[];
-  chosen: string[];
+  chosen: string | null;
   /** The time already chosen, for options that have times. */
   time?: string | null;
   verb: string;
-  multi?: boolean;
-  /** True when choosing this one would replace another. */
-  swaps?: (o: Option) => boolean;
+  /** One more fact, worked out from what is already chosen. */
+  hint?: (o: Option) => string | null;
   onLook: (o: Option) => void;
   /** A new time for the option that is already chosen. */
   onTime: (o: Option, time: string) => void;
@@ -23,9 +22,9 @@ interface Props {
  * it in place, so there is nothing to dismiss and no second screen to come back from.
  */
 export function Picker(props: Props) {
-  const { title, options, chosen, verb, multi, swaps, onLook, onTime, onChoose } = props;
+  const { title, options, chosen, verb, hint, onLook, onTime, onChoose } = props;
   const [open, setOpen] = useState(() => {
-    const i = options.findIndex((o) => chosen.includes(o.id));
+    const i = options.findIndex((o) => o.id === chosen);
     return i < 0 ? 0 : i;
   });
   const [times, setTimes] = useState<Record<string, string>>({});
@@ -53,13 +52,12 @@ export function Picker(props: Props) {
     <div className="panels" role="group" aria-label={title} data-count={options.length}>
       {options.map((o, i) => {
         const isOpen = i === open;
-        const isChosen = chosen.includes(o.id);
-        const day = o.day === 'fri' ? 'Friday' : o.day === 'sat' ? 'Saturday' : null;
-        const badge = [day, o.badge].filter(Boolean).join(': ');
+        const isChosen = o.id === chosen;
+        const facts = [...o.facts, hint?.(o)].filter((f): f is string => Boolean(f));
         const time =
           times[o.id] ?? (isChosen ? props.time : null) ?? o.times?.[1] ?? o.times?.[0] ?? null;
         const photo = second === o.id && o.photo2 ? o.photo2 : o.photo;
-        const sameAsSaved = isChosen && !multi && time === (props.time ?? time);
+        const sameAsSaved = isChosen && time === (props.time ?? time);
         return (
           <section
             key={o.id}
@@ -79,7 +77,7 @@ export function Picker(props: Props) {
                 setOpen(i);
               }}
             >
-              {badge && <span className="panel__badge">{badge}</span>}
+              {o.badge && <span className="panel__badge">{o.badge}</span>}
               <span className="panel__name">{o.name}</span>
               <span className="panel__area">{o.area}</span>
               {isChosen && (
@@ -91,8 +89,13 @@ export function Picker(props: Props) {
             </button>
             <div className="panel__about" id={`about-${o.id}`} hidden={!isOpen}>
               <p className="panel__line">{o.line}</p>
+              {o.order && (
+                <p className="panel__order">
+                  <strong>Order</strong> {o.order}
+                </p>
+              )}
               <ul className="panel__facts">
-                {o.facts.map((f) => (
+                {facts.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
@@ -117,18 +120,9 @@ export function Picker(props: Props) {
                 <button
                   type="button"
                   className={`btn ${isChosen ? 'btn--yellow' : 'btn--white'} btn--big`}
-                  aria-pressed={multi ? isChosen : undefined}
                   onClick={() => onChoose(o, time)}
                 >
-                  {multi
-                    ? isChosen
-                      ? 'Added'
-                      : swaps?.(o)
-                        ? 'Do this instead'
-                        : verb
-                    : sameAsSaved
-                      ? 'Keep this one'
-                      : verb}
+                  {sameAsSaved ? 'Keep this one' : verb}
                 </button>
                 {o.photo2 && (
                   <button

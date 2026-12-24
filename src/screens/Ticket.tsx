@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { answerSaved, onSaved } from '../log';
-import { CITIES, OTHER, type CityId, type Part } from '../data';
+import { CITIES, fromHotel, mapLink, OTHER, type CityId, type Idea, type Part } from '../data';
 import { picksKey, type State } from '../store';
 import { shareText, share } from '../share';
 
@@ -26,7 +26,6 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
   const journey = c.journey.find((o) => o.id === d.journey);
   const hotel = c.hotel.find((o) => o.id === d.hotel);
   const dinner = c.dinner.find((o) => o.id === d.dinner);
-  const extras = c.extras.filter((o) => d.extras.includes(o.id));
   if (!journey?.trip || !hotel || !dinner) return null;
 
   const sent =
@@ -36,8 +35,8 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
     state.sent.note.trim() === state.note.trim();
   const settled = sent && !editing;
   const { out, back } = journey.trip;
-  const friday = extras.filter((e) => e.day === 'fri');
-  const saturday = extras.filter((e) => e.day === 'sat');
+  const ideas = [...(c.nearby[hotel.id] ?? []), ...c.anywhere];
+  const walk = fromHotel(hotel, dinner);
 
   const send = async () => {
     setSending(true);
@@ -66,6 +65,34 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
     </li>
   );
 
+  const free = (time: string, what: string, where: string) => (
+    <li key={time} className="is-free">
+      <span className="row__time">{time}</span>
+      <span className="row__what">
+        <strong>{what}</strong>
+        <span>{where}</span>
+      </span>
+    </li>
+  );
+
+  const list = (title: string, who: Idea['who']) => (
+    <div>
+      <h3>{title}</h3>
+      <ul>
+        {ideas
+          .filter((i) => i.who === who)
+          .map((i) => (
+            <li key={i.name}>
+              <a href={mapLink(i, c)} target="_blank" rel="noopener noreferrer">
+                {i.name}
+              </a>
+              <p>{i.line}</p>
+            </li>
+          ))}
+      </ul>
+    </div>
+  );
+
   return (
     <main className={`trip trip--${city}`}>
       <article className={`ticket${settled ? ' is-sent' : ''}`} ref={ticket}>
@@ -86,15 +113,18 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
           <h2>Friday, March 12</h2>
           <ol>
             {row(out.leave, out.how, `Arrives ${out.arrive}, ${out.to}`, 'journey', 'out')}
-            {row('Then', hotel.name, hotel.area, 'hotel')}
-            {friday.map((e) => row('Then', e.name, e.area, 'extras', e.id))}
-            {row(d.time ?? 'Evening', dinner.name, `Dinner, ${dinner.area}`, 'dinner')}
+            {row('Then', hotel.name, `Your own room, ${hotel.area}`, 'hotel')}
+            {free('Afternoon', 'All yours', 'Nobody needs a snack')}
+            {row(
+              d.time ?? 'Evening',
+              dinner.name,
+              ['With Mal and Jenna', walk].filter(Boolean).join('. '),
+              'dinner',
+            )}
           </ol>
           <h2>Saturday, March 13</h2>
           <ol>
-            {saturday.map((e) => row('Morning', e.name, e.area, 'extras', e.id))}
-            {extras.length === 0 &&
-              row('Morning', 'Nothing planned', 'On purpose', 'extras', 'none')}
+            {free('Morning', 'Sleep in', 'Nobody is coming in to wake you')}
             {row(back.leave, back.how, `Home by ${back.arrive}`, 'journey', 'back')}
           </ol>
           <p className="ticket__small">Times and tables can change until it’s all booked.</p>
@@ -154,6 +184,15 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
           </>
         )}
         <p className="send__shared">{shared}</p>
+      </section>
+
+      <section className="ideas">
+        <h2>If you feel like it</h2>
+        <p>Nothing booked and nothing to decide. Good things near {hotel.name}, for when you want them.</p>
+        <div className="ideas__lists">
+          {list('Just you', 'you')}
+          {list('With Mal and Jenna', 'three')}
+        </div>
       </section>
     </main>
   );

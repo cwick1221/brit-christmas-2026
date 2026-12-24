@@ -8,7 +8,7 @@ import type { Draft, State } from './store';
 
 export interface Step {
   at: string;
-  did: 'opened' | 'came back' | 'city' | 'looked at' | 'picked' | 'removed' | 'sent';
+  did: 'opened' | 'came back' | 'city' | 'looked at' | 'picked' | 'sent';
   city?: CityId;
   part?: Part;
   what?: string;
@@ -19,7 +19,6 @@ export interface Picks {
   hotel: string | null;
   dinner: string | null;
   time: string | null;
-  extras: string[];
   complete: boolean;
 }
 
@@ -129,15 +128,14 @@ const describe = (city: CityId, d: Draft): Picks => ({
   hotel: nameOf(city, 'hotel', d.hotel),
   dinner: nameOf(city, 'dinner', d.dinner),
   time: d.time,
-  extras: d.extras.map((x) => nameOf(city, 'extras', x) ?? x),
-  complete: Boolean(d.journey && d.hotel && d.dinner && d.extrasDone),
+  complete: Boolean(d.journey && d.hotel && d.dinner),
 });
 
 const picksOf = (s: State): Run['picks'] => {
   const out: Run['picks'] = {};
   for (const c of ['london', 'paris'] as const) {
     const d = s.drafts[c];
-    if (d.journey || d.hotel || d.dinner || d.extrasDone) out[c] = describe(c, d);
+    if (d.journey || d.hotel || d.dinner) out[c] = describe(c, d);
   }
   return out;
 };

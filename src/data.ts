@@ -6,8 +6,8 @@ export type CityId = 'london' | 'paris';
 export const CITY_IDS: readonly CityId[] = ['london', 'paris'];
 export const OTHER: Record<CityId, CityId> = { london: 'paris', paris: 'london' };
 
-export type Part = 'journey' | 'hotel' | 'dinner' | 'extras';
-export const PARTS: readonly Part[] = ['journey', 'hotel', 'dinner', 'extras'];
+export type Part = 'journey' | 'hotel' | 'dinner';
+export const PARTS: readonly Part[] = ['journey', 'hotel', 'dinner'];
 
 export interface Option {
   id: string;
@@ -23,7 +23,10 @@ export interface Option {
   link?: string;
   /** Dinner times to choose from. A single entry is fixed. */
   times?: string[];
-  day?: 'fri' | 'sat';
+  /** What to get at dinner. */
+  order?: string;
+  /** Latitude and longitude, for the walk from the hotel to dinner. */
+  at?: [number, number];
   trip?: {
     out: { leave: string; arrive: string; how: string; to: string };
     back: { leave: string; arrive: string; how: string };
@@ -36,7 +39,30 @@ export interface City {
   journey: Option[];
   hotel: Option[];
   dinner: Option[];
-  extras: Option[];
+  /** Suggestions close to each hotel, by hotel id. */
+  nearby: Record<string, Idea[]>;
+  /** Suggestions that work from any of them. */
+  anywhere: Idea[];
+}
+
+/** Something to do or not do: free or close to it, and nothing to book. */
+export interface Idea {
+  name: string;
+  line: string;
+  who: 'you' | 'three';
+}
+
+export const mapLink = (i: Idea, c: City) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${i.name}, ${c.name}`)}`;
+
+/** How far dinner is from the room. Straight-line distance plus a bit, so only ever "about". */
+export function fromHotel(hotel: Option | undefined, dinner: Option): string | null {
+  if (!hotel?.at || !dinner.at) return null;
+  const [y1, x1] = hotel.at;
+  const [y2, x2] = dinner.at;
+  const km = Math.hypot(y2 - y1, (x2 - x1) * Math.cos((y1 * Math.PI) / 180)) * 111.2;
+  const minutes = Math.max(5, Math.round((km * 1300) / 80 / 5) * 5);
+  return minutes <= 25 ? `About ${minutes} minutes’ walk from your room` : 'A cab ride from your room';
 }
 
 const lon = (f: string) => `/images/london/${f}.jpg`;
@@ -45,7 +71,7 @@ const par = (f: string) => `/images/paris/${f}.jpg`;
 export const CITIES: Record<CityId, City> = {
   london: {
     name: 'London',
-    line: 'Hoppers, martinis, and Marylebone',
+    line: 'Hoppers, negronis, and Liberty',
     journey: [
       {
         id: 'london-train',
@@ -85,15 +111,16 @@ export const CITIES: Record<CityId, City> = {
         id: 'dorset-square',
         name: 'Dorset Square Hotel',
         area: 'Marylebone',
-        line: 'The pretty one. Loud fabrics, a fire in the drawing room, and its own garden square.',
+        line: 'The pretty one. Loud fabrics, a fire in the drawing room, and a garden square out front.',
         facts: [
           'Just 38 rooms',
-          'The Potting Shed downstairs, breakfast to dinner',
+          'Ask at the desk for a key to the garden',
           'Marylebone’s shops around the corner',
         ],
         photo: lon('hotel-dorset-1'),
         photo2: lon('hotel-dorset-2'),
         link: 'https://www.firmdalehotels.com/hotels/dorset-square-hotel',
+        at: [51.5233, -0.1608],
       },
       {
         id: 'hoxton-holborn',
@@ -108,6 +135,7 @@ export const CITIES: Record<CityId, City> = {
         photo: lon('hotel-hoxton-1'),
         photo2: lon('hotel-hoxton-2'),
         link: 'https://thehoxton.com/london/holborn/',
+        at: [51.5171, -0.1215],
       },
       {
         id: 'zetter-marylebone',
@@ -122,6 +150,7 @@ export const CITIES: Record<CityId, City> = {
         photo: lon('hotel-zetter-1'),
         photo2: lon('hotel-zetter-2'),
         link: 'https://thezetter.com/marylebone/',
+        at: [51.5147, -0.1575],
       },
     ],
     dinner: [
@@ -130,106 +159,113 @@ export const CITIES: Record<CityId, City> = {
         name: 'Hoppers',
         area: 'Soho',
         badge: 'Your favorite',
-        line: 'You know this one. Egg hoppers, bone marrow with roti, and black pork kari.',
-        facts: ['Sri Lankan', 'Order the feast and share everything'],
+        line: 'You already know. Small, busy, and made for sharing.',
+        order: 'an egg hopper each, the bone marrow with roti, and the black pork kari.',
+        facts: ['A negroni at Bar Termini around the corner first'],
         photo: lon('dinner-hoppers-1'),
         photo2: lon('dinner-hoppers-2'),
         times: ['18:30', '19:30', '20:30'],
         link: 'https://www.hopperslondon.com/soho/',
+        at: [51.5135, -0.1316],
       },
       {
         id: 'sessions-arts-club',
         name: 'Sessions Arts Club',
         area: 'Clerkenwell',
-        line: 'The most beautiful room in London, hidden at the top of an old courthouse.',
-        facts: ['Sharing plates that change all the time', 'Go for the room as much as the food'],
+        line: 'The beautiful one. Up a lift, through a velvet curtain, and into a candlelit room in an old courthouse.',
+        order: 'a martini at the bar, then the potatoes, the fish, and dessert.',
+        facts: ['Sharing plates that change all the time'],
         photo: lon('dinner-sessions'),
         times: ['18:30', '19:30', '20:30'],
         link: 'https://sessionsartsclub.com/',
+        at: [51.5232, -0.1062],
       },
       {
-        id: 'mountain',
-        name: 'Mountain',
+        id: 'forza-wine',
+        name: 'Forza Wine',
         area: 'Soho',
-        line: 'Everything comes off the wood fire. Get the spider crab omelette.',
-        facts: ['One Michelin star', 'Loud, smoky, and fun'],
-        photo: lon('dinner-mountain'),
-        focus: '50% 72%',
+        line: 'The loud one. Small Italian plates, and three of you can order nearly everything.',
+        order: 'a vermouth over ice, the cauliflower fritti, and a Custardo to finish.',
+        facts: ['Low-intervention wines', 'Best if you want a night out, not a quiet talk'],
+        photo: lon('dinner-forza'),
         times: ['18:30', '19:30', '20:30'],
-        link: 'https://mountainbeakstreet.com/',
+        link: 'https://forzawine.com/pages/soho',
+        at: [51.5147, -0.1307],
       },
       {
-        id: 'the-devonshire',
-        name: 'The Devonshire',
+        id: 'andrew-edmunds',
+        name: 'Andrew Edmunds',
         area: 'Soho',
-        line: 'A proper pub. Guinness downstairs, then steak and duck fat chips upstairs.',
-        facts: ['Scallops, suet pudding, big steaks', 'The bar is half the fun'],
-        photo: lon('dinner-devonshire'),
+        line: 'The one for a long talk. Candles, an old Soho townhouse, and a menu written by hand.',
+        order: 'whatever is on today. It changes daily.',
+        facts: ['Known for good wine at fair prices', 'Small and snug'],
+        photo: lon('dinner-edmunds'),
+        focus: '70% 50%',
         times: ['18:30', '19:30', '20:30'],
-        link: 'https://www.devonshiresoho.co.uk/',
-      },
-      {
-        id: 'sabor',
-        name: 'Sabor',
-        area: 'Heddon Street, by Soho',
-        line: 'Spain for a night: prawn croquetas, octopus, and suckling pig from the wood oven.',
-        facts: ['One Michelin star', 'Upstairs at El Asador, by the oven'],
-        photo: lon('dinner-sabor'),
-        times: ['18:30', '19:30', '20:30'],
-        link: 'https://www.saborrestaurants.co.uk/',
+        link: 'https://www.andrewedmunds.com/',
+        at: [51.5125, -0.1361],
       },
     ],
-    extras: [
+    nearby: {
+      'dorset-square': [
+        {
+          name: 'Daunt Books, Marylebone High Street',
+          line: 'A bookshop to get properly lost in. Nobody pulling on your sleeve. Open from 09:00.',
+          who: 'you',
+        },
+        {
+          name: 'Alfies Antique Market',
+          line: 'Vintage everything under one roof, with a cafe on top. 10:00 to 18:00.',
+          who: 'three',
+        },
+      ],
+      'hoxton-holborn': [
+        {
+          name: 'St. JOHN at the Bookshop',
+          line: 'A doughnut and a coffee, with the London Review Bookshop next door. Open from 08:00.',
+          who: 'you',
+        },
+        {
+          name: 'Noble Rot, Lamb’s Conduit Street',
+          line: 'A wine bar with small pours, so you can try a few. The bar is walk-in only.',
+          who: 'three',
+        },
+      ],
+      'zetter-marylebone': [
+        {
+          name: 'The Wallace Collection',
+          line: 'Free. Pick one gorgeous room and sit down. 10:00 to 17:00.',
+          who: 'you',
+        },
+        {
+          name: 'Arôme Bakery, Duke Street',
+          line: 'The honey butter toast. Go early on Saturday, before it sells out.',
+          who: 'you',
+        },
+      ],
+    },
+    anywhere: [
       {
-        id: 'claridges-tea',
-        name: 'Tea at Claridge’s',
-        area: 'Mayfair',
-        day: 'fri',
-        line: 'Champagne, tiny sandwiches, warm scones, and nobody spilling anything.',
-        facts: ['About two hours', 'Mount Street’s shops right after'],
-        photo: lon('exp-afternoon-tea'),
-        link: 'https://www.claridges.co.uk/restaurants-bars/afternoon-tea/',
+        name: 'Choosing Keeping',
+        line: 'A stationery shop full of patterned paper and notebooks. 10:00 to 18:30.',
+        who: 'you',
       },
       {
-        id: 'liberty-connaught',
-        name: 'Liberty, then a martini',
-        area: 'Soho and Mayfair',
-        day: 'fri',
-        line: 'Get lost in Liberty, then have a martini mixed at your table at the Connaught Bar.',
-        facts: ['Six floors of Liberty', 'The bar opens at 16:00 and takes no bookings'],
-        photo: lon('exp-jazz-martini'),
-        focus: '46% 50%',
-        link: 'https://www.maybourne.com/en/hotels/the-connaught/restaurants-bars/connaught-bar',
+        name: 'Bar Termini, Soho',
+        line: 'A tiny Italian bar that is all about the negroni. Right by Hoppers, so go before dinner.',
+        who: 'three',
       },
       {
-        id: 'punk-to-pop',
-        name: 'Punk to Pop at the V&A',
-        area: 'South Kensington',
-        day: 'sat',
-        badge: 'Opens that morning',
-        line: 'The V&A’s big fashion and music show opens to the public the day you’re there.',
-        facts: ['Doors at 10:00', 'Coffee in the tiled V&A cafe after'],
-        photo: lon('exp-va-punk-pop'),
-        focus: '50% 74%',
-        link: 'https://www.vam.ac.uk/exhibitions/punk-to-pop',
-      },
-      {
-        id: 'portobello',
-        name: 'Portobello Road',
-        area: 'Notting Hill',
-        day: 'sat',
-        line: 'Antiques, flowers, and a warm bun from Buns From Home. Then the shops on Westbourne Grove.',
-        facts: ['The antiques arcades only open on Saturdays', 'Go early, before the crowds'],
-        photo: lon('exp-portobello'),
-        focus: '50% 25%',
-        link: 'https://www.visitportobello.com/',
+        name: 'Liberty',
+        line: 'Six floors, no stroller, no hurry.',
+        who: 'three',
       },
     ],
   },
 
   paris: {
     name: 'Paris',
-    line: 'Long dinners, the Marais, and Monet',
+    line: 'Natural wine, the Marais, and nowhere to be',
     journey: [
       {
         id: 'paris-train',
@@ -271,13 +307,14 @@ export const CITIES: Record<CityId, City> = {
         area: 'By the Marais',
         line: 'The romantic one. Dark florals, velvet, and a bar you won’t want to leave.',
         facts: [
-          'Just 18 rooms',
-          'A fireplace, a garden terrace, and live piano on Fridays',
-          'On a quiet street near Canal Saint-Martin',
+          'Your room has its own little cocktail bar',
+          'Just 18 rooms, with a fireplace downstairs',
+          'Live piano on Friday nights',
         ],
         photo: par('hotel-providence-1'),
         photo2: par('hotel-providence-2'),
         link: 'https://hotelprovidenceparis.com/en/',
+        at: [48.869, 2.3575],
       },
       {
         id: 'grands-boulevards',
@@ -285,13 +322,14 @@ export const CITIES: Record<CityId, City> = {
         area: 'Right in the middle',
         line: 'The secret one. Off the boulevard, through a passage, and into a glass-roofed courtyard.',
         facts: [
-          'Canopy beds',
-          'The Shell for cocktails, plus a rooftop bar',
-          'Frenchie is minutes away',
+          'A room made for one, with a canopy bed',
+          'Two cocktail bars without leaving the building',
+          'Easy walk to the Marais or the Palais-Royal',
         ],
         photo: par('hotel-boulevards-1'),
         photo2: par('hotel-boulevards-2'),
         link: 'https://www.experimentalgroup.com/paris/grands-boulevards-experimental',
+        at: [48.8713, 2.3442],
       },
       {
         id: 'hotel-rochechouart',
@@ -306,6 +344,7 @@ export const CITIES: Record<CityId, City> = {
         photo: par('hotel-rochechouart-1'),
         photo2: par('hotel-rochechouart-2'),
         link: 'https://en.orsohotels.com/hotel-rochechouart',
+        at: [48.8826, 2.3425],
       },
     ],
     dinner: [
@@ -313,99 +352,107 @@ export const CITIES: Record<CityId, City> = {
         id: 'parcelles',
         name: 'Parcelles',
         area: 'The Marais',
-        line: 'The Paris bistro you picture: tiled floor, white tablecloths, and a long wine list.',
-        facts: ['Classic French cooking', 'Let them choose the wine'],
+        line: 'The Paris bistro in your head: old tiled floor, copper bar, and candles.',
+        order: 'a terrine to start, then the sweetbreads if they’re on.',
+        facts: ['A thick wine list full of small, natural growers. Let them help'],
         photo: par('dinner-parcelles'),
-        times: ['19:00', '20:00', '21:00'],
+        times: ['19:00', '20:00'],
         link: 'https://www.parcelles-paris.fr/en/',
-      },
-      {
-        id: 'frenchie',
-        name: 'Frenchie',
-        area: 'Rue du Nil',
-        line: 'Five courses, chef’s choice, on a tiny cobbled street.',
-        facts: ['One Michelin star', 'Two seatings, early or late'],
-        photo: par('dinner-frenchie'),
-        focus: '50% 77%',
-        times: ['18:30', '21:15'],
-        link: 'https://www.frenchie-restaurant.com/en/home/',
+        at: [48.8638, 2.3556],
       },
       {
         id: 'kubri',
         name: 'Kubri',
-        area: 'Oberkampf',
-        line: 'Modern Lebanese, all to share. The fun table.',
-        facts: ['Start with the hummus', 'Warm, busy, and loud'],
+        area: 'Edge of the Marais',
+        line: 'The fun one. Modern Lebanese, and everything lands in the middle of the table.',
+        order: 'the hummus, the cabbage with Aleppo pepper butter, and one of their cocktails.',
+        facts: ['Warm, busy, and loud'],
         photo: par('dinner-kubri-1'),
         photo2: par('dinner-kubri-2'),
         times: ['19:30', '20:30', '21:30'],
         link: 'https://www.kubri-restaurant.com/',
+        at: [48.8631, 2.3671],
       },
       {
-        id: 'septime',
-        name: 'Septime',
-        area: 'Charonne',
-        badge: 'Hardest table in town',
-        line: 'Seven courses that change with the season.',
-        facts: ['One Michelin star', 'Tables go in minutes, so add a backup in the note at the end'],
-        photo: par('dinner-septime'),
+        id: 'le-servan',
+        name: 'Le Servan',
+        area: 'Rue Saint-Maur',
+        line: 'The neighborhood one. Two sisters, French cooking with Asian touches, and an old painted ceiling.',
+        order: 'the black pudding wontons, if they’re on.',
+        facts: ['Natural wines on the list'],
+        photo: par('dinner-servan'),
         focus: '50% 74%',
         times: ['19:30', '20:30'],
-        link: 'https://www.septime-charonne.fr/en/',
+        link: 'https://www.leservan.fr/',
+        at: [48.8614, 2.38],
       },
       {
         id: 'clamato',
         name: 'Clamato',
         area: 'Charonne',
-        line: 'Septime’s seafood bar next door. Oysters, cold white wine, and a maple tart.',
-        facts: ['No bookings: be there when it opens at 19:00', 'Small plates to share'],
+        line: 'The no-plan one. A seafood bar, cold white wine, and stools for three.',
+        order: 'oysters, then whatever is fresh, then the maple tart.',
+        facts: ['No bookings: be there when it opens at 19:00'],
         photo: par('dinner-clamato'),
         focus: '50% 74%',
         times: ['19:00'],
         link: 'https://www.clamato-charonne.fr/en/',
+        at: [48.8536, 2.3805],
       },
     ],
-    extras: [
+    nearby: {
+      'hotel-providence': [
+        {
+          name: 'Du Pain et des Idées',
+          line: 'Get the pistachio and chocolate escargot and walk it to the canal. Friday only: it’s closed at the weekend.',
+          who: 'you',
+        },
+        {
+          name: 'Artazart',
+          line: 'A design bookshop right on the canal. 10:30 to 19:30.',
+          who: 'you',
+        },
+      ],
+      'grands-boulevards': [
+        {
+          name: 'Salle Ovale, BnF Richelieu',
+          line: 'A huge oval reading room that anyone can walk into, free. Loveliest at 10:00, when it opens.',
+          who: 'you',
+        },
+      ],
+      'hotel-rochechouart': [
+        {
+          name: 'Musée de la Vie Romantique',
+          line: 'A free house museum with a garden and a tea room. Made for sitting still. Tea until 17:30.',
+          who: 'you',
+        },
+        {
+          name: 'Mamiche, rue Condorcet',
+          line: 'Chocolate babka for Saturday breakfast. Open from 08:00, and it does sell out.',
+          who: 'you',
+        },
+      ],
+    },
+    anywhere: [
       {
-        id: 'seine-boat',
-        name: 'A boat on the Seine',
-        area: 'Central Paris',
-        day: 'fri',
-        line: 'A wooden boat, just the three of you, with Champagne on ice.',
-        facts: ['Late afternoon, before dinner', 'About an hour and twenty minutes'],
-        photo: par('exp-seine-boat'),
-        focus: '55% 82%',
-        link: 'https://seineavenue.com/en/cruises/',
+        name: 'Jardin du Palais-Royal',
+        line: 'A chair, a coffee, and maybe the first magnolias.',
+        who: 'you',
       },
       {
-        id: 'palais-royal',
-        name: 'Palais-Royal',
-        area: 'By the Louvre',
-        day: 'fri',
-        line: 'Coffee under the arcades, then the old apothecary Buly for something with your initials on it.',
-        facts: ['The magnolias might be out', 'Rue Saint-Honoré for shopping'],
-        photo: par('exp-bourse-palais'),
-        link: 'https://www.domaine-palais-royal.fr/en/',
+        name: 'Merci, boulevard Beaumarchais',
+        line: 'The shop, then cake in the cafe lined with old books.',
+        who: 'three',
       },
       {
-        id: 'marais-folderol',
-        name: 'Shops, then Folderol',
-        area: 'The Marais and Oberkampf',
-        day: 'fri',
-        line: 'Merci and Sézane, then natural wine and gelato in the same place.',
-        facts: ['Folderol opens at 16:00', 'Expect a line. It moves.'],
-        photo: par('exp-marais-folderol'),
-        link: 'https://folderol.fr/',
+        name: 'Folderol',
+        line: 'Natural wine and gelato in the same place. Opens at 16:00. Expect a line. It moves.',
+        who: 'three',
       },
       {
-        id: 'orangerie',
-        name: 'Monet’s Water Lilies',
-        area: 'The Orangerie, in the Tuileries',
-        day: 'sat',
-        line: 'First in at 09:00, before anyone else. Then over the river for a long coffee in Saint-Germain.',
-        facts: ['Two oval rooms, painted all the way around', 'Pierre Hermé opens at 10:00'],
-        photo: par('exp-orangerie'),
-        link: 'https://www.musee-orangerie.fr/en',
+        name: 'Septime La Cave',
+        line: 'One glass of natural wine before dinner. Tiny, so go before 18:00. Opens at 16:00.',
+        who: 'three',
       },
     ],
   },

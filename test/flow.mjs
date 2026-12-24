@@ -88,6 +88,16 @@ async function open(name, width, height, more = {}) {
         .map((p) => p.querySelector('.panel__name').textContent),
     );
     assert.deepEqual(cut, [], `${name} ${what}: text is cut off`);
+    // The name stays on the envelope and clear of the stamps.
+    const mail = await page.evaluate(() => {
+      const paper = document.querySelector('.mail__paper');
+      if (!paper) return null;
+      const range = document.createRange();
+      range.selectNodeContents(paper.querySelector('h1'));
+      const [name, box, stamps] = [range, paper, paper.querySelector('.stamp-print')].map((x) => x.getBoundingClientRect());
+      return { inside: name.right <= box.right && name.bottom <= box.bottom, clear: name.top >= stamps.bottom - 12 };
+    });
+    if (mail) assert.deepEqual(mail, { inside: true, clear: true }, `${name}: the name fits the envelope`);
     if (SHOTS) {
       const full = /ticket|sent|log/.test(what);
       await page.screenshot({ path: `${SHOTS}/${name}-${String(n++).padStart(2, '0')}-${what}.png`, fullPage: full });
@@ -114,32 +124,35 @@ const SIZES = {
   'ipad-wide': [1180, 820], 'ipad-tall': [820, 1180], 'ipad-small': [1024, 768],
   'ipad-large': [1366, 1024], 'phone-wide': [932, 430], phone: [390, 844], 'phone-small': [360, 640], 'phone-side': [844, 390],
 };
-for (const [name, [w, h]] of Object.entries(SIZES)) {
-  for (const city of ['London', 'Paris']) {
-    const { context, page, tap, look } = await open(`${name}-${city}`, w, h);
-    await page.goto(URL_);
-    await look('envelope');
-    await tap('Open it');
-    await look('letter');
-    await tap('Where to?');
-    await look('cities');
-    await tap(new RegExp(city));
-    for (const [step, go] of [['journey', 'Go this way'], ['hotel', 'Stay here'], ['dinner', 'Eat here'], ['extras', 'Add it']]) {
-      const heads = page.locator('.panel__head');
-      const count = await heads.count();
-      assert.ok(count >= 2, `${step} has options`);
-      for (let i = 0; i < count; i++) {
-        await heads.nth(i).click();
-        await look(`${step}-${i}`);
-      }
-      await tap(go);
+const walk = async (name, [w, h], city) => {
+  const { context, page, tap, look } = await open(`${name}-${city}`, w, h);
+  await page.goto(URL_);
+  await look('envelope');
+  await tap('Open it');
+  await look('letter');
+  await tap('Where to?');
+  await look('cities');
+  await tap(new RegExp(city));
+  for (const [step, go] of [['journey', 'Go this way'], ['hotel', 'This is my room'], ['dinner', 'Eat here']]) {
+    const heads = page.locator('.panel__head');
+    const count = await heads.count();
+    assert.ok(count >= 2, `${step} has options`);
+    for (let i = 0; i < count; i++) {
+      await heads.nth(i).click();
+      await look(`${step}-${i}`);
     }
-    await look('extras-added');
-    await tap('See my ticket');
-    await look('ticket');
-    await context.close();
+    await tap(go);
   }
-}
+  await look('ticket');
+  await context.close();
+};
+// The walks don't touch each other, so a few run at once.
+const walks = Object.entries(SIZES).flatMap(([name, size]) => ['London', 'Paris'].map((city) => [name, size, city]));
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let next = walks.shift(); next; next = walks.shift()) await walk(...next);
+  }),
+);
 console.log('every option at every size: good');
 
 /* 2. The real thing: pick, change, send, and find it in the log. */
@@ -149,21 +162,16 @@ await clear();
   await start(/London/);
   await tap('Go this way');
   await tap(/Hoxton/);
-  await tap('Stay here');
+  await tap('This is my room');
   await page.reload();
-  await page.getByRole('heading', { name: 'Friday dinner?' }).waitFor();
+  await page.getByRole('heading', { name: 'Dinner with Mal and Jenna' }).waitFor();
   await tap('20:30');
   await tap('Eat here');
-  await tap('Add it');
-  await tap(/Liberty/);
-  await tap('Do this instead');
-  await tap(/Portobello/);
-  await tap('Add it');
-  assert.equal(await page.locator('.is-chosen').count(), 2, 'one plan a day');
-  await tap('See my ticket');
+  await page.getByText('If you feel like it').waitFor();
+  await page.getByText('St. JOHN at the Bookshop').waitFor();
   await tap(/Change The Hoxton/);
   await tap(/Dorset/);
-  await tap('Stay here');
+  await tap('This is my room');
   await page.getByRole('heading', { name: 'London', exact: true }).waitFor();
   // A new time counts even when leaving with Back, and Back from the ticket leads out.
   await tap(/Change Hoppers/);
@@ -173,25 +181,24 @@ await clear();
   await tap('Back');
   await page.getByRole('heading', { name: 'London or Paris?' }).waitFor();
   await tap(/London/);
-  await page.getByLabel(/Anything Christian/).fill('Nuts for Jenna? No. Mountain as a backup.');
+  await page.getByLabel(/Anything Christian/).fill('Nuts for Jenna? No. Sessions as a backup.');
   await tap('Send it to Christian');
   await page.getByText('Christian’s on it').waitFor();
   await look('sent');
   const [r, ...rest] = await logged();
   assert.equal(rest.length, 0, `one visit, one run, even with a reload: ${JSON.stringify([r, ...rest])}`);
   assert.deepEqual(r.picks.london, {
-    journey: 'Take the train', hotel: 'Dorset Square Hotel', dinner: 'Hoppers', time: '19:30',
-    extras: ['Liberty, then a martini', 'Portobello Road'], complete: true,
+    journey: 'Take the train', hotel: 'Dorset Square Hotel', dinner: 'Hoppers', time: '19:30', complete: true,
   });
   assert.equal(r.sent.city, 'london');
-  assert.equal(r.sent.note, 'Nuts for Jenna? No. Mountain as a backup.');
+  assert.equal(r.sent.note, 'Nuts for Jenna? No. Sessions as a backup.');
   assert.ok(r.steps.some((s) => s.did === 'looked at' && s.what === 'The Hoxton, Holborn'));
 
   // Changed after sending but never sent: the log keeps the answer that was.
   await tap('Change something');
   await tap(/Change Dorset/);
   await tap(/Zetter/);
-  await tap('Stay here');
+  await tap('This is my room');
   await page.getByLabel(/Anything Christian/).fill('Or not.');
   await page.waitForTimeout(1600);
   const [r1] = await logged();
@@ -199,14 +206,13 @@ await clear();
   assert.equal(r1.picks.london.hotel, 'The Zetter Marylebone');
   assert.equal(r1.note, 'Or not.', 'an unsent note is logged too');
 
-  // A change of heart: Paris, nothing planned, sent instead.
+  // A change of heart: Paris, sent instead.
   await tap('Look at Paris');
   await tap(/^Fly/);
   await tap('Go this way');
-  await tap('Stay here');
+  await tap('This is my room');
   await tap(/Clamato/);
   await tap('Eat here');
-  await tap('Nothing planned, thanks');
   await tap('Send Christian the change');
   await page.getByText('Christian’s on it').waitFor();
   const [r2] = await logged();
@@ -224,7 +230,7 @@ await clear();
   await page.getByText('Final answer: Paris').waitFor();
   await look('log');
   await tap('Get this device ready');
-  await page.getByRole('heading', { name: 'For Brittany' }).waitFor();
+  await page.getByRole('heading', { name: 'Brittany' }).waitFor();
   await page.waitForTimeout(1600);
   assert.equal((await logged()).length, 1, 'lying ready is not a run');
   await tap('Open it');
@@ -240,7 +246,7 @@ await clear();
   apiDown = true;
   const { context, page, tap, look, start } = await open('down', 390, 844);
   await start(/Paris/);
-  for (const go of ['Go this way', 'Stay here', 'Eat here', 'Nothing planned, thanks', 'Send it to Christian']) await tap(go);
+  for (const go of ['Go this way', 'This is my room', 'Eat here', 'Send it to Christian']) await tap(go);
   await page.getByText('hasn’t reached Christian yet').waitFor();
   await look('sent-waiting');
   await page.reload();
@@ -263,11 +269,11 @@ await clear();
   await page.touchscreen.tap(at.x + 60, at.y + 20);
   await page.touchscreen.tap(at.x + 60, at.y + 20);
   await page.waitForTimeout(500);
-  await page.getByRole('heading', { name: 'Where are you sleeping?' }).waitFor();
+  await page.getByRole('heading', { name: 'A room of your own' }).waitFor();
   const old = await context.newPage();
   await old.goto(URL_);
-  await old.getByRole('heading', { name: 'Where are you sleeping?' }).waitFor();
-  for (const t of ['Stay here', 'Eat here', 'Nothing planned, thanks', 'Send it to Christian']) await tap(t);
+  await old.getByRole('heading', { name: 'A room of your own' }).waitFor();
+  for (const t of ['This is my room', 'Eat here', 'Send it to Christian']) await tap(t);
   await page.getByText('Christian’s on it').waitFor();
   await old.locator('.panel__head').nth(1).click();
   await page.waitForTimeout(1800);

@@ -2,10 +2,9 @@ import { useState } from 'react';
 
 const LEAVE_MS = 900;
 
-/** The gift itself: one photograph, one button. */
+/** The gift itself: a letter in the post, stamped for both cities. */
 export function Envelope({ onOpen }: { onOpen: () => void }) {
   const [leaving, setLeaving] = useState(false);
-  const [playing, setPlaying] = useState(false);
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const open = () => {
@@ -16,27 +15,37 @@ export function Envelope({ onOpen }: { onOpen: () => void }) {
 
   return (
     <main className={`envelope${leaving ? ' is-leaving' : ''}`}>
-      <img className="envelope__scene" src="/images/reveal/christmas-table.jpg" alt="" />
-      {!still && (
-        // Low Power Mode blocks autoplay and draws a play button, so it only shows once it plays.
-        <video
-          className="envelope__scene"
-          style={{ opacity: playing ? 1 : 0 }}
-          onPlaying={() => setPlaying(true)}
-          src="/videos/reveal-ambient.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-        />
-      )}
-      <div className="envelope__words">
-        <h1>For Brittany</h1>
-        <button type="button" className="btn btn--red btn--big" onClick={open}>
-          Open it
-        </button>
+      <div className="mail" onClick={open}>
+        <div className="mail__paper">
+          <p className="mail__from">
+            From your boys
+            <br />
+            Amsterdam
+          </p>
+          <div className="mail__stamps" aria-hidden="true">
+            <span className="stamp-print">
+              <img src="/art/london.svg" alt="" />
+            </span>
+            <span className="stamp-print">
+              <img src="/art/paris.svg" alt="" />
+            </span>
+            <svg className="mail__postmark" viewBox="0 0 200 100">
+              <circle cx="50" cy="50" r="46" />
+              <circle cx="50" cy="50" r="33" />
+              <text x="50" y="47">25 DEC</text>
+              <text x="50" y="62">2026</text>
+              <path d="M98 26q14-8 28 0t28 0 28 0M100 42q14-8 28 0t28 0 28 0M100 58q14-8 28 0t28 0 28 0M98 74q14-8 28 0t28 0 28 0" />
+            </svg>
+          </div>
+          <div className="mail__to">
+            <h1>Brittany</h1>
+            <p>Wherever you like</p>
+          </div>
+        </div>
       </div>
+      <button type="button" className="btn btn--white btn--big" onClick={open}>
+        Open it
+      </button>
     </main>
   );
 }
@@ -52,11 +61,17 @@ export function Letter({ onNext }: { onNext: () => void }) {
           March&nbsp;12 to Saturday, March&nbsp;13.
         </p>
         <p>
-          Pick the city, how you get there, the hotel, and Friday dinner. Christian gets a copy of
-          your picks along the way, and books it all. No diapers, screaming, school runs, or bedtimes: those are
-          ours.
+          Pick the city, how you get there, your room, and where the three of you have dinner on
+          Friday. The room is only yours. So is the rest of the time.
         </p>
-        <p className="letter__from">Love, your boys: Christian, Oliver, Luca, and Finn</p>
+        <p>
+          Christian gets a copy of your picks along the way, and books it. No diapers, screaming,
+          school runs, or bedtimes: those are ours.
+        </p>
+        <p className="letter__from">
+          Love, your boys
+          <span>Christian, Oliver, Luca, and Finn</span>
+        </p>
         <button type="button" className="btn btn--white btn--big" onClick={onNext}>
           Where to?
         </button>

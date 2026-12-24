@@ -35,7 +35,6 @@ const picksText = (p: Picks | undefined) => {
     ['Journey', p.journey ?? 'Not chosen'],
     ['Hotel', p.hotel ?? 'Not chosen'],
     ['Dinner', p.dinner ? `${p.dinner}${p.time ? `, ${p.time}` : ''}` : 'Not chosen'],
-    ['Plans', p.extras.length ? p.extras.join('; ') : p.complete ? 'None' : 'Not chosen'],
   ];
 };
 

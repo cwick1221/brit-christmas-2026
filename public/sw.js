@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const SHELL_CACHE = `brittany-escape-${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `brittany-escape-${CACHE_VERSION}-runtime`;
 
@@ -11,7 +11,6 @@ const SHELL_ASSETS = [
   '/icons/apple-touch-icon.png',
   '/art/london.svg',
   '/art/paris.svg',
-  '/images/reveal/christmas-table.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -47,7 +46,6 @@ function isCacheFirstRequest(url) {
     isSameOrigin &&
     (url.pathname.startsWith('/images/') ||
       url.pathname.startsWith('/art/') ||
-      url.pathname.startsWith('/videos/') ||
       url.pathname.startsWith('/icons/'));
 
   return isGoogleFonts || isMedia;
@@ -88,7 +86,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for /images/*, /videos/*, /icons/*, and Google Fonts
+  // Cache-first for /images/*, /art/*, /icons/*, and Google Fonts
   if (isCacheFirstRequest(url)) {
     event.respondWith(
       caches.match(request).then((cached) => {

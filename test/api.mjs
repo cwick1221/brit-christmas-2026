@@ -39,7 +39,7 @@ Object.assign(process.env, {
 });
 
 assert.deepEqual(await post(run(a, 3, { note: 'Noël ☃' })), [200, true]);
-assert.equal((await post(run(a, 2)))[0], 200, 'a late older copy is accepted');
+assert.deepEqual(await post(run(a, 2)), [200, false], 'a late older copy is not kept');
 assert.deepEqual(await post(run(b, 5)), [200, true]);
 for (const bad of ['nope', 'null', '[]', '{}', run('x', 1), run(a, 1.5), run(a, 9, { picks: null })]) {
   assert.deepEqual(await post(bad), [400, false]);

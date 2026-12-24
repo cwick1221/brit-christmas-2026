@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { endRun, flush, isTestDevice, localRuns, setTestDevice, type Run } from '../log';
+import {
+  endRun,
+  flush,
+  isTestDevice,
+  localRuns,
+  setTestDevice,
+  type Picks,
+  type Run,
+} from '../log';
 import { forget } from '../store';
 
 const KEY = 'escape:log-key';
@@ -21,8 +29,7 @@ const minutes = (r: Run) => {
   return m < 1 ? 'under a minute' : `${m} min`;
 };
 
-const picksText = (r: Run, city: 'london' | 'paris') => {
-  const p = r.picks[city];
+const picksText = (p: Picks | undefined) => {
   if (!p) return [];
   return [
     ['Journey', p.journey ?? 'Not chosen'],
@@ -32,21 +39,50 @@ const picksText = (r: Run, city: 'london' | 'paris') => {
   ];
 };
 
+interface Block {
+  title: string;
+  final: boolean;
+  rows: string[][];
+}
+
+/** The answer as it was sent, then anything changed since, then the other city. */
+const blocks = (r: Run): Block[] => {
+  const out: Block[] = [];
+  const s = r.sent;
+  if (s) {
+    const now = r.picks[s.city];
+    const sent = s.picks ?? now;
+    const rows = picksText(sent);
+    if (s.note) rows.push(['Note', s.note]);
+    out.push({ title: `Final answer: ${title(s.city)}`, final: true, rows });
+    if (now && JSON.stringify(now) !== JSON.stringify(sent)) {
+      out.push({
+        title: `${title(s.city)}, changed after sending but not sent`,
+        final: false,
+        rows: picksText(now),
+      });
+    }
+  }
+  for (const c of ['london', 'paris'] as const) {
+    if (r.picks[c] && s?.city !== c) {
+      out.push({ title: title(c), final: false, rows: picksText(r.picks[c]) });
+    }
+  }
+  if (r.note && r.note !== s?.note) {
+    out.push({ title: 'Note, not sent', final: false, rows: [['Note', r.note]] });
+  }
+  return out;
+};
+
 const asText = (r: Run) =>
   [
     `${when(r.startedAt)} on ${r.device}${r.test ? ' (practice)' : ''}, ${minutes(r)}`,
-    ...(r.sent ? [`FINAL ANSWER: ${title(r.sent.city)}`] : ['No final answer']),
-    ...(r.sent?.note ? [`Note: ${r.sent.note}`] : []),
-    ...(['london', 'paris'] as const).flatMap((c) =>
-      r.picks[c] ? [title(c), ...picksText(r, c).map(([k, v]) => `  ${k}: ${v}`)] : [],
-    ),
+    ...(r.sent ? [] : ['No final answer']),
+    ...blocks(r).flatMap((b) => [b.title, ...b.rows.map(([k, v]) => `  ${k}: ${v}`)]),
   ].join('\n');
 
 function RunCard({ run, waiting }: { run: Run; waiting: boolean }) {
-  // The city that was sent comes first.
-  const cities = (['london', 'paris'] as const)
-    .filter((c) => run.picks[c])
-    .sort((a, b) => Number(run.sent?.city === b) - Number(run.sent?.city === a));
+  const shown = blocks(run);
   return (
     <article className={`run${run.test ? ' is-test' : ''}`}>
       <h2>{when(run.startedAt)}</h2>
@@ -55,29 +91,20 @@ function RunCard({ run, waiting }: { run: Run; waiting: boolean }) {
         {run.test && ', practice'}
         {waiting && ', only on this device so far'}
       </p>
-      {cities.map((c) => {
-        const final = run.sent?.city === c;
-        return (
-          <div key={c} className={final ? 'run__answer' : undefined}>
-            <h3>{final ? `Final answer: ${title(c)}` : title(c)}</h3>
-            <dl>
-              {picksText(run, c).map(([k, v]) => (
-                <div key={k} style={{ display: 'contents' }}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-              {final && run.sent?.note && (
-                <>
-                  <dt>Note</dt>
-                  <dd>{run.sent.note}</dd>
-                </>
-              )}
-            </dl>
-          </div>
-        );
-      })}
-      {cities.length === 0 && <p>Looked, but picked nothing.</p>}
+      {shown.map((b) => (
+        <div key={b.title} className={b.final ? 'run__answer' : undefined}>
+          <h3>{b.title}</h3>
+          <dl>
+            {b.rows.map(([k, v]) => (
+              <div key={k} style={{ display: 'contents' }}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+      {shown.length === 0 && <p>Looked, but picked nothing.</p>}
       <details>
         <summary>Every step</summary>
         <ol>
@@ -226,7 +253,8 @@ export default function LogPage() {
         </div>
         <p className="log__note">
           Clears the picks and the log key here, turns practice off, and goes back to the unopened
-          gift. Saved run-throughs stay in the log.
+          gift. Saved run-throughs stay in the log. It cannot reach a Home Screen icon: if you have opened
+          the icon, delete it, add it again from Safari, and leave it unopened.
         </p>
       </section>
     </main>

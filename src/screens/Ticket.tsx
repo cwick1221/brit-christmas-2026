@@ -17,6 +17,8 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
   const c = CITIES[city];
   const d = state.drafts[city];
   const [sending, setSending] = useState(false);
+  /** Brings the Change links and the note back after sending. */
+  const [editing, setEditing] = useState(false);
   const saved = useSyncExternalStore(onSaved, answerSaved);
   const [shared, setShared] = useState('');
   const ticket = useRef<HTMLElement>(null);
@@ -28,10 +30,11 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
   if (!journey?.trip || !hotel || !dinner) return null;
 
   const sent =
+    !sending &&
     state.sent !== null &&
     state.sent.picks === picksKey(city, d) &&
     state.sent.note.trim() === state.note.trim();
-  const sentBefore = state.sent !== null && !sent;
+  const settled = sent && !editing;
   const { out, back } = journey.trip;
   const friday = extras.filter((e) => e.day === 'fri');
   const saturday = extras.filter((e) => e.day === 'sat');
@@ -40,12 +43,13 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
     setSending(true);
     await onSend();
     setSending(false);
+    setEditing(false);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     ticket.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   };
 
   const onShare = async () => {
-    const r = await share(c.name, shareText(c, d));
+    const r = await share(c.name, shareText(c, d, saved ? '' : state.note));
     setShared(r === 'copied' ? 'Copied. Paste it anywhere.' : r === 'failed' ? 'That didn’t work. Try again.' : '');
   };
 
@@ -64,7 +68,7 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
 
   return (
     <main className={`trip trip--${city}`}>
-      <article className={`ticket${sent ? ' is-sent' : ''}`} ref={ticket}>
+      <article className={`ticket${settled ? ' is-sent' : ''}`} ref={ticket}>
         <div className="ticket__art">
           <img src={`/art/${city}.svg`} alt="" />
           <div className="ticket__title">
@@ -93,22 +97,25 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
               row('Morning', 'Nothing planned', 'On purpose', 'extras', 'none')}
             {row(back.leave, back.how, `Home by ${back.arrive}`, 'journey', 'back')}
           </ol>
-          <p className="ticket__small">Times can shift a little once it’s booked.</p>
+          <p className="ticket__small">Times and tables can change until it’s all booked.</p>
         </div>
       </article>
 
       <section className="send" aria-live="polite">
-        {sent ? (
+        {settled ? (
           <>
             <h2>{saved ? 'Christian’s on it' : 'One more step'}</h2>
             <p>
               {saved
-                ? 'It’s in. You just turn up.'
+                ? 'It’s in. Christian takes it from here.'
                 : 'This hasn’t reached Christian yet. It’ll keep trying, but text it over to be sure.'}
             </p>
             <div className="send__row">
               <button type="button" className="btn btn--white btn--big" onClick={onShare}>
                 {saved ? 'Tell Mal and Jenna' : 'Text it to Christian'}
+              </button>
+              <button type="button" className="btn btn--plain" onClick={() => setEditing(true)}>
+                Change something
               </button>
               <button type="button" className="btn btn--plain" onClick={() => onCity(OTHER[city])}>
                 Look at {CITIES[OTHER[city]].name}
@@ -123,6 +130,7 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
               rows={2}
               maxLength={600}
               value={state.note}
+              disabled={sending}
               placeholder="A backup choice, a food thing, a better idea…"
               onChange={(e) => onNote(e.target.value)}
             />
@@ -135,9 +143,9 @@ export function Ticket({ state, city, onChange, onNote, onSend, onCity }: Props)
               >
                 {sending
                   ? 'Sending…'
-                  : sentBefore
-                    ? 'Send this instead'
-                    : 'This is the one'}
+                  : state.sent
+                    ? 'Send Christian the change'
+                    : 'Send it to Christian'}
               </button>
               <button type="button" className="btn btn--plain" onClick={() => onCity(OTHER[city])}>
                 Look at {CITIES[OTHER[city]].name} first

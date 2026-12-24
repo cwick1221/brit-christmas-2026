@@ -33,7 +33,10 @@ export interface Run {
   test: boolean;
   steps: Step[];
   picks: Partial<Record<CityId, Picks>>;
-  sent: { city: CityId; at: string; note: string } | null;
+  /** The note as it stands, sent or not. */
+  note?: string;
+  /** The answer exactly as sent. Later changes only show up in `picks`. */
+  sent: { city: CityId; at: string; note: string; picks?: Picks } | null;
 }
 
 interface Kept extends Run {
@@ -64,15 +67,33 @@ const put = (k: string, v: string) => {
   }
 };
 
-let runs: Kept[] = (() => {
+const load = (): Kept[] => {
   try {
     const v: unknown = JSON.parse(get(RUNS) ?? '[]');
     return Array.isArray(v) ? (v as Kept[]).filter((r) => r && typeof r.id === 'string') : [];
   } catch {
     return [];
   }
-})();
+};
+let runs = load();
 let current: Kept | null = null;
+
+/** Takes in whatever another tab has saved since, so an old tab never undoes a newer answer. */
+function sync() {
+  for (const r of load()) {
+    const own = runs.find((x) => x.id === r.id);
+    if (!own) runs.push(r);
+    else if (r.rev > own.rev) Object.assign(own, r);
+    else if (r.rev === own.rev) own.savedRev = Math.max(own.savedRev, r.savedRev);
+  }
+  runs = runs
+    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+    .slice(0, MAX_KEPT);
+}
+function save() {
+  sync();
+  put(RUNS, JSON.stringify(runs));
+}
 
 const deviceName = (): string => {
   const ua = navigator.userAgent;
@@ -94,9 +115,10 @@ export const isTestDevice = () => get(TEST) === '1';
 export function setTestDevice(on: boolean) {
   put(TEST, on ? '1' : '0');
   if (current) {
+    sync();
     current.test = on;
     touch();
-  }
+  } else endRun();
 }
 
 const nameOf = (city: CityId, part: Part, id: string | null) =>
@@ -141,7 +163,7 @@ function touch() {
   if (!current) return;
   current.rev += 1;
   current.updatedAt = new Date().toISOString();
-  put(RUNS, JSON.stringify(runs));
+  save();
   schedule();
 }
 
@@ -152,6 +174,7 @@ const recent = (r: Kept) => Date.now() - Date.parse(r.updatedAt) < IDLE_MS;
  * anywhere: a screen can report what it shows before the app itself has finished starting.
  */
 function resume(first: Step['did']) {
+  sync();
   if (current && recent(current)) return;
   const last = current ?? runs[0];
   const ended = get(ENDED) === '1';
@@ -168,6 +191,7 @@ function resume(first: Step['did']) {
 export function startRun(s: State) {
   resume(s.screen === 'open' ? 'opened' : 'came back');
   current!.picks = picksOf(s);
+  current!.note = s.note.trim();
   touch();
   void flush();
 }
@@ -187,26 +211,36 @@ export function record(step: Omit<Step, 'at'>) {
 
 export function syncPicks(s: State) {
   if (!current) return;
+  sync();
   const next = picksOf(s);
-  if (JSON.stringify(next) === JSON.stringify(current.picks)) return;
+  const note = s.note.trim();
+  if (JSON.stringify(next) === JSON.stringify(current.picks) && note === (current.note ?? '')) return;
   current.picks = next;
+  current.note = note;
   touch();
 }
 
 /** Makes the next visit a new run, however soon it comes. */
 export const endRun = () => put(ENDED, '1');
 
-/** Records the final answer and tries to post it straight away. */
+/** Records the final answer and posts it at once, ahead of anything still waiting. */
 export async function sendFinal(s: State): Promise<void> {
   if (!s.city) return;
   record({ did: 'sent', city: s.city });
   const run = current!;
   run.picks = picksOf(s);
-  run.sent = { city: s.city, at: new Date().toISOString(), note: s.note.trim() };
+  run.note = s.note.trim();
+  run.sent = {
+    city: s.city,
+    at: new Date().toISOString(),
+    note: run.note,
+    picks: describe(s.city, s.drafts[s.city]),
+  };
+  run.sentRev = run.rev + 1;
   touch();
-  run.sentRev = run.rev;
-  put(RUNS, JSON.stringify(runs));
-  await flush();
+  // Overlapping posts are safe: the server keeps the highest revision.
+  if (!(await post(run))) schedule(5_000);
+  save();
 }
 
 /** Whether the latest final answer is known to have reached the server. */
@@ -272,18 +306,22 @@ export function flush(): Promise<void> {
         break;
       }
     }
-    put(RUNS, JSON.stringify(runs));
+    save();
   });
   return queue;
 }
 
 export function watchConnection() {
   const now = () => void flush();
-  const hidden = () => document.visibilityState === 'hidden' && now();
+  const seen = () => {
+    if (document.visibilityState !== 'hidden') return now();
+    // Leaving: there may be no time left to wait in line.
+    if (current && current.savedRev < current.rev) void post(current).then(save);
+  };
   window.addEventListener('online', now);
-  document.addEventListener('visibilitychange', hidden);
+  document.addEventListener('visibilitychange', seen);
   return () => {
     window.removeEventListener('online', now);
-    document.removeEventListener('visibilitychange', hidden);
+    document.removeEventListener('visibilitychange', seen);
   };
 }

@@ -65,7 +65,11 @@ async function open(name, width, height, more = {}) {
   page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   let n = 0;
-  const tap = (label) => page.getByRole('button', { name: label }).first().click();
+  const tap = async (label) => {
+    await page.getByRole('button', { name: label }).first().click();
+    // A new screen ignores taps for a moment, so a double tap cannot pick something unseen.
+    await page.waitForTimeout(450);
+  };
   const look = async (what) => {
     await page.waitForTimeout(80);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -157,23 +161,43 @@ await clear();
   await tap('Add it');
   assert.equal(await page.locator('.is-chosen').count(), 2, 'one plan a day');
   await tap('See my ticket');
-  await page.getByRole('button', { name: /Change The Hoxton/ }).click();
+  await tap(/Change The Hoxton/);
   await tap(/Dorset/);
   await tap('Stay here');
   await page.getByRole('heading', { name: 'London', exact: true }).waitFor();
+  // A new time counts even when leaving with Back, and Back from the ticket leads out.
+  await tap(/Change Hoppers/);
+  await tap('19:30');
+  await tap('Back');
+  assert.match(await page.locator('.ticket__rows').innerText(), /19:30\s+Hoppers/);
+  await tap('Back');
+  await page.getByRole('heading', { name: 'London or Paris?' }).waitFor();
+  await tap(/London/);
   await page.getByLabel(/Anything Christian/).fill('Nuts for Jenna? No. Mountain as a backup.');
-  await tap('This is the one');
+  await tap('Send it to Christian');
   await page.getByText('Christian’s on it').waitFor();
   await look('sent');
   const [r, ...rest] = await logged();
   assert.equal(rest.length, 0, `one visit, one run, even with a reload: ${JSON.stringify([r, ...rest])}`);
   assert.deepEqual(r.picks.london, {
-    journey: 'Take the train', hotel: 'Dorset Square Hotel', dinner: 'Hoppers', time: '20:30',
+    journey: 'Take the train', hotel: 'Dorset Square Hotel', dinner: 'Hoppers', time: '19:30',
     extras: ['Liberty, then a martini', 'Portobello Road'], complete: true,
   });
   assert.equal(r.sent.city, 'london');
   assert.equal(r.sent.note, 'Nuts for Jenna? No. Mountain as a backup.');
   assert.ok(r.steps.some((s) => s.did === 'looked at' && s.what === 'The Hoxton, Holborn'));
+
+  // Changed after sending but never sent: the log keeps the answer that was.
+  await tap('Change something');
+  await tap(/Change Dorset/);
+  await tap(/Zetter/);
+  await tap('Stay here');
+  await page.getByLabel(/Anything Christian/).fill('Or not.');
+  await page.waitForTimeout(1600);
+  const [r1] = await logged();
+  assert.equal(r1.sent.picks.hotel, 'Dorset Square Hotel');
+  assert.equal(r1.picks.london.hotel, 'The Zetter Marylebone');
+  assert.equal(r1.note, 'Or not.', 'an unsent note is logged too');
 
   // A change of heart: Paris, nothing planned, sent instead.
   await tap('Look at Paris');
@@ -183,7 +207,7 @@ await clear();
   await tap(/Clamato/);
   await tap('Eat here');
   await tap('Nothing planned, thanks');
-  await tap('Send this instead');
+  await tap('Send Christian the change');
   await page.getByText('Christian’s on it').waitFor();
   const [r2] = await logged();
   assert.equal(r2.sent.city, 'paris');
@@ -201,6 +225,8 @@ await clear();
   await look('log');
   await tap('Get this device ready');
   await page.getByRole('heading', { name: 'For Brittany' }).waitFor();
+  await page.waitForTimeout(1600);
+  assert.equal((await logged()).length, 1, 'lying ready is not a run');
   await tap('Open it');
   await page.waitForTimeout(1600);
   assert.equal((await logged()).length, 2, 'after a hand-over the next visit is its own run');
@@ -214,7 +240,7 @@ await clear();
   apiDown = true;
   const { context, page, tap, look, start } = await open('down', 390, 844);
   await start(/Paris/);
-  for (const go of ['Go this way', 'Stay here', 'Eat here', 'Nothing planned, thanks', 'This is the one']) await tap(go);
+  for (const go of ['Go this way', 'Stay here', 'Eat here', 'Nothing planned, thanks', 'Send it to Christian']) await tap(go);
   await page.getByText('hasn’t reached Christian yet').waitFor();
   await look('sent-waiting');
   await page.reload();
@@ -227,7 +253,32 @@ await clear();
 }
 console.log('log down, then back: good');
 
-/* 4. Practice runs are marked. */
+/* 4. A double tap picks one thing; an answer leaves at once; an old tab cannot undo it. */
+await clear();
+{
+  const { context, page, tap, start } = await open('hasty', 1180, 820);
+  await start(/London/);
+  const go = page.getByRole('button', { name: 'Go this way' }).first();
+  const at = await go.boundingBox();
+  await page.touchscreen.tap(at.x + 60, at.y + 20);
+  await page.touchscreen.tap(at.x + 60, at.y + 20);
+  await page.waitForTimeout(500);
+  await page.getByRole('heading', { name: 'Where are you sleeping?' }).waitFor();
+  const old = await context.newPage();
+  await old.goto(URL_);
+  await old.getByRole('heading', { name: 'Where are you sleeping?' }).waitFor();
+  for (const t of ['Stay here', 'Eat here', 'Nothing planned, thanks', 'Send it to Christian']) await tap(t);
+  await page.getByText('Christian’s on it').waitFor();
+  await old.locator('.panel__head').nth(1).click();
+  await page.waitForTimeout(1800);
+  const all = await logged();
+  assert.equal(all.length, 1, 'two tabs, one run');
+  assert.equal(all[0].sent?.city, 'london', 'the answer survives an old tab');
+  await context.close();
+}
+console.log('double tap, two tabs: good');
+
+/* 5. Practice runs are marked. */
 await clear();
 {
   const { context, page, tap } = await open('practice', 1180, 820);
@@ -240,7 +291,7 @@ await clear();
   await context.close();
 }
 
-/* 5. Installed and offline: it still opens, and the log is never served from a cache. */
+/* 6. Installed and offline: it still opens, and the log is never served from a cache. */
 if (existsSync(join(DIST, 'sw.js'))) {
   const { context, page, tap } = await open('offline', 1180, 820, { serviceWorkers: 'allow' });
   await page.goto(URL_);

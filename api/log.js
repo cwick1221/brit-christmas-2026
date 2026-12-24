@@ -37,7 +37,8 @@ export async function POST(request) {
   try {
     const kept = await redis('EVAL', SAVE, '1', KEY, run.id, String(run.rev), text, String(MAX_RUNS));
     if (kept === -1) return json(507, { saved: false, error: 'Log is full' });
-    return json(200, { saved: true });
+    // 0 means a newer copy is already there, so this one was not kept.
+    return json(200, { saved: kept === 1 });
   } catch (err) {
     console.error(err);
     return json(502, { saved: false, error: 'Storage did not answer' });

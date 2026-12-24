@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { CITIES, PARTS, type Part } from './data';
 import { dayOf, isDone, useStore, type Screen } from './store';
-import { record, sendFinal, startRun, syncPicks, watchConnection } from './log';
+import { flush, record, sendFinal, startRun, syncPicks, watchConnection } from './log';
 import { Envelope, Letter } from './screens/Opening';
 import { Cities } from './screens/Cities';
 import { Picker } from './screens/Picker';
@@ -17,6 +17,9 @@ const ASK: Record<Part, { title: string; verb: string }> = {
 
 const isPart = (s: Screen): s is Part => (PARTS as readonly string[]).includes(s);
 
+/** A second tap this soon after a screen change was meant for the screen before. */
+const SETTLE_MS = 400;
+
 let started = false;
 
 export default function App() {
@@ -25,7 +28,11 @@ export default function App() {
 
   useEffect(() => {
     // Strict mode mounts twice in development; one visit is still one run.
-    if (!started) startRun(state);
+    // The envelope starts its run when it is opened, not when it is left lying ready.
+    if (!started) {
+      if (screen === 'open') void flush();
+      else startRun(state);
+    }
     started = true;
     return watchConnection();
     // Runs once per visit.
@@ -35,11 +42,31 @@ export default function App() {
   useEffect(() => {
     syncPicks(state);
   }, [state]);
+
+  const changedAt = useRef(-Infinity);
+  const shown = useRef(false);
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
+    if (shown.current) changedAt.current = performance.now();
+    shown.current = true;
   }, [screen, city]);
+  useEffect(() => {
+    const guard = (e: MouseEvent) => {
+      if (performance.now() - changedAt.current > SETTLE_MS) return;
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    window.addEventListener('click', guard, true);
+    return () => window.removeEventListener('click', guard, true);
+  }, []);
 
-  if (screen === 'open') return <Envelope onOpen={() => dispatch({ type: 'go', screen: 'letter' })} />;
+  if (screen === 'open') {
+    const open = () => {
+      startRun(state);
+      dispatch({ type: 'go', screen: 'letter' });
+    };
+    return <Envelope onOpen={open} />;
+  }
   if (screen === 'letter') return <Letter onNext={() => dispatch({ type: 'go', screen: 'cities' })} />;
 
   const pickCity = (id: 'london' | 'paris') => {
@@ -53,8 +80,9 @@ export default function App() {
   const complete = PARTS.every((p) => isDone(d, p));
 
   const goBack = () => {
-    const i = isPart(screen) ? PARTS.indexOf(screen) : PARTS.length;
-    dispatch({ type: 'go', screen: complete && isPart(screen) ? 'trip' : i > 0 ? PARTS[i - 1] : 'cities' });
+    const i = isPart(screen) ? PARTS.indexOf(screen) : 0;
+    const before = i > 0 ? PARTS[i - 1] : 'cities';
+    dispatch({ type: 'go', screen: complete && isPart(screen) ? 'trip' : before });
   };
 
   return (
@@ -107,6 +135,10 @@ export default function App() {
               screen === 'extras' && d.extras.some((x) => x !== o.id && dayOf(city, x) === o.day)
             }
             onLook={(o) => record({ did: 'looked at', city, part: screen, what: o.name })}
+            onTime={(o, time) => {
+              record({ did: 'picked', city, part: screen, what: `${o.name}, ${time}` });
+              dispatch({ type: 'time', time });
+            }}
             onChoose={(o, time) => {
               const removing = screen === 'extras' && d.extras.includes(o.id);
               record({
@@ -144,8 +176,9 @@ export default function App() {
           onChange={(part) => dispatch({ type: 'go', screen: part })}
           onNote={(note) => dispatch({ type: 'note', note })}
           onSend={async () => {
-            await sendFinal(state);
+            // Marked first, while the state is still exactly what was sent.
             dispatch({ type: 'sent', at: new Date().toISOString() });
+            await sendFinal(state);
           }}
           onCity={pickCity}
         />

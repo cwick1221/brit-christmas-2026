@@ -33,6 +33,7 @@ export type Action =
   | { type: 'go'; screen: Screen }
   | { type: 'city'; city: CityId }
   | { type: 'pick'; part: 'journey' | 'hotel' | 'dinner'; id: string; time?: string | null }
+  | { type: 'time'; time: string }
   | { type: 'toggleExtra'; id: string }
   | { type: 'finishExtras'; none?: boolean }
   | { type: 'note'; note: string }
@@ -87,6 +88,8 @@ export function reduce(s: State, a: Action): State {
       if (a.part === 'dinner') d.time = a.time ?? null;
       return withDraft(d, nextScreen(d));
     }
+    case 'time':
+      return draft ? withDraft({ ...draft, time: a.time }) : s;
     case 'toggleExtra': {
       if (!draft) return s;
       const has = draft.extras.includes(a.id);

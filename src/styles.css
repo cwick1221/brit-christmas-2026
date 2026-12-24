@@ -154,34 +154,46 @@ a {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  /* The words get their own ground, so the envelope and its seal stay in full view. */
+  height: 78%;
   object-fit: cover;
+  transform-origin: 46% 82%;
   transition: transform 1s var(--ease);
+  pointer-events: none;
+}
+.envelope::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--red);
+  opacity: 0;
+  transition: opacity 0.5s 0.4s;
+  pointer-events: none;
 }
 .envelope::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(22 20 46 / 0.88), rgb(22 20 46 / 0) 62%);
-  transition: background-color 0.9s;
+  background: linear-gradient(to top, var(--ink) 22%, rgb(22 20 46 / 0) 46%);
 }
 .envelope__words {
   position: relative;
   z-index: 1;
   display: grid;
   justify-items: center;
-  gap: 26px;
-  padding: 0 var(--right) calc(var(--bottom) + 9vh) var(--left);
+  gap: 20px;
+  padding: 0 var(--right) calc(var(--bottom) + 4.5vh) var(--left);
   transition: opacity 0.4s;
 }
 .envelope h1 {
-  font-size: clamp(56px, 11vw, 124px);
+  font-size: clamp(56px, 9.5vw, 112px);
 }
 .envelope.is-leaving .envelope__scene {
-  transform: scale(1.14);
+  transform: scale(1.5);
 }
-.envelope.is-leaving::after {
-  background-color: var(--ink);
+.envelope.is-leaving::before {
+  opacity: 1;
 }
 .envelope.is-leaving .envelope__words {
   opacity: 0;
@@ -203,6 +215,7 @@ a {
   justify-items: start;
   padding: calc(var(--top) + 36px) var(--right) 28px var(--left);
   font-size: clamp(18px, 1.7vw, 21px);
+  animation: paper 0.7s var(--ease) backwards;
 }
 .letter__words > p {
   max-width: 34em;
@@ -232,10 +245,24 @@ a {
   object-fit: cover;
   border: 6px solid #fff;
   rotate: -4deg;
+  animation: deal 0.6s 0.45s var(--ease) backwards;
 }
 .letter__posters img + img {
   rotate: 3deg;
   margin-top: 22px;
+  animation-delay: 0.65s;
+}
+@keyframes paper {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(40px, 120px) rotate(14deg);
+  }
 }
 @media (min-width: 860px) and (orientation: landscape) {
   .letter {
@@ -502,6 +529,11 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: height 0.45s var(--ease);
+}
+/* Opened, the photo sits above the words instead of behind them. */
+.panel.is-open .panel__photo {
+  height: 64%;
 }
 .panel::after {
   content: '';
@@ -513,15 +545,20 @@ a {
 .panel.is-open::after {
   background: linear-gradient(
     to top,
-    rgb(22 20 46 / 0.96),
-    rgb(22 20 46 / 0.86) 42%,
-    rgb(22 20 46 / 0) 84%
+    var(--ink) 37%,
+    rgb(22 20 46 / 0.72) 46%,
+    rgb(22 20 46 / 0) 64%
   );
 }
 .panel__head,
 .panel__about {
   position: relative;
   z-index: 1;
+  text-shadow: 0 1px 10px rgb(22 20 46 / 0.55);
+}
+.panel__badge,
+.panel__about button {
+  text-shadow: none;
 }
 .panel__head {
   display: block;
@@ -672,7 +709,7 @@ a {
   text-decoration-thickness: 1px;
 }
 
-@media (min-width: 900px) and (orientation: landscape) {
+@media (min-width: 900px) and (min-height: 500px) and (orientation: landscape) {
   .step:has(.panels) {
     height: 100vh;
     height: 100dvh;
@@ -730,6 +767,12 @@ a {
 .finish .btn {
   width: min(100%, 420px);
 }
+/* Quieter than "Add it" until something is added. */
+.finish .btn--white {
+  background: none;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.7);
+}
 
 /* ------------------------------------------------------------------- ticket */
 
@@ -744,15 +787,19 @@ a {
   padding: 12px var(--right) calc(var(--bottom) + 32px) var(--left);
 }
 .ticket {
+  position: relative;
   display: grid;
+  padding: 10px;
   background: #fff;
   color: var(--ink);
-  border-radius: 14px;
-  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgb(22 20 46 / 0.35);
 }
 .ticket__art {
   position: relative;
   min-height: 430px;
+  border-radius: 5px;
+  overflow: hidden;
   background: var(--field);
   color: #fff;
   display: flex;
@@ -779,11 +826,11 @@ a {
   top: 18px;
   right: 16px;
   padding: 9px 16px 10px;
-  border: 4px solid var(--red);
+  border: 5px solid var(--red);
   border-radius: 8px;
   background: #fff;
   color: var(--red);
-  font-size: 30px;
+  font-size: 40px;
   font-weight: 700;
   line-height: 1;
   text-align: center;
@@ -793,8 +840,19 @@ a {
 .stamp span {
   display: block;
   margin-top: 5px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
+}
+/* Clear of each city's tower. */
+.trip--london .stamp {
+  left: 14px;
+  right: auto;
+  rotate: -7deg;
+}
+.trip--paris .stamp {
+  top: auto;
+  bottom: 156px;
+  right: 14px;
 }
 @keyframes stamp {
   from {
@@ -803,6 +861,7 @@ a {
   }
 }
 .ticket__rows {
+  position: relative;
   padding: 22px 20px 20px;
   border-top: 3px dotted rgb(22 20 46 / 0.35);
 }
@@ -843,6 +902,9 @@ a {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
+}
+.ticket.is-sent .row__change {
+  display: none;
 }
 .ticket__small {
   font-size: 16px;
@@ -885,12 +947,33 @@ a {
 }
 @media (min-width: 760px) {
   .ticket {
-    grid-template-columns: 0.8fr 1fr;
+    grid-template-columns: 0.78fr 1fr;
   }
   .ticket__rows {
+    margin-left: 10px;
     padding: 26px 28px 22px;
     border-top: 0;
     border-left: 3px dotted rgb(22 20 46 / 0.35);
+  }
+  .ticket__rows li {
+    grid-template-columns: 98px 1fr auto;
+  }
+  /* The notches where a ticket tears. */
+  .ticket__rows::before,
+  .ticket__rows::after {
+    content: '';
+    position: absolute;
+    left: -17px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--field);
+  }
+  .ticket__rows::before {
+    top: -26px;
+  }
+  .ticket__rows::after {
+    bottom: -26px;
   }
 }
 @media (min-width: 1000px) and (orientation: landscape) {
@@ -908,6 +991,192 @@ a {
   }
   .send .btn--big {
     width: 100%;
+  }
+}
+
+/* ----------------------------------------------- the same screens, by device */
+
+/* iPad on its side. */
+@media (min-width: 860px) and (min-height: 500px) and (orientation: landscape) {
+  .letter {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+  }
+  .letter__words {
+    position: relative;
+    z-index: 1;
+    margin: 4vh 0 4vh 4vw;
+    padding: clamp(24px, 4.6vh, 44px) 48px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 18px 50px rgb(22 20 46 / 0.28);
+  }
+  .letter h1 {
+    color: var(--red);
+    font-size: clamp(44px, 5.6vw, 76px);
+  }
+  .letter .btn {
+    background: var(--red);
+    color: #fff;
+  }
+  .letter__posters img {
+    width: min(23vw, 48vh);
+  }
+  .letter__posters img + img {
+    margin: 16vh 0 0 -6vw;
+  }
+}
+@media (min-width: 1150px) and (min-height: 700px),
+  (min-width: 800px) and (orientation: portrait) {
+  .ticket__rows li {
+    padding: 1.3vh 0;
+  }
+  .ticket__rows h2 {
+    font-size: 26px;
+  }
+  .row__what strong {
+    font-size: 23px;
+  }
+  .row__what span {
+    font-size: 17px;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1149px) and (orientation: landscape) {
+  .trip {
+    grid-template-columns: 1fr 260px;
+    gap: 24px;
+  }
+  .ticket {
+    grid-template-columns: 0.62fr 1fr;
+  }
+  .ticket__rows {
+    padding-inline: 22px 18px;
+  }
+  .ticket__rows li {
+    grid-template-columns: 94px 1fr auto;
+  }
+  .ticket__title {
+    padding-inline: 8px;
+  }
+  .ticket__title h1 {
+    font-size: 62px;
+  }
+}
+
+/* iPad upright. */
+@media (min-width: 641px) and (orientation: portrait) {
+  .poster--london img {
+    object-position: 82% 100%;
+  }
+  .poster--paris img {
+    object-position: 38% 100%;
+  }
+  .panels[data-count='5'] .panel.is-open .panel__head::before {
+    content: '';
+    position: absolute;
+    inset: -56px 0 0;
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      rgb(22 20 46 / 0),
+      rgb(22 20 46 / 0.62) 62px,
+      rgb(22 20 46 / 0.9)
+    );
+  }
+  .panels[data-count='5'] .panel.is-open .panel__about {
+    background: rgb(22 20 46 / 0.9);
+  }
+}
+@media (min-width: 700px) and (orientation: portrait) {
+  .letter {
+    align-content: center;
+    gap: 36px;
+  }
+  .letter__words {
+    margin: 0 7vw;
+    padding: 48px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 21px;
+    box-shadow: 0 18px 50px rgb(22 20 46 / 0.28);
+  }
+  .letter h1 {
+    color: var(--red);
+    font-size: 64px;
+  }
+  .letter .btn {
+    background: var(--red);
+    color: #fff;
+  }
+  .letter__posters {
+    height: auto;
+  }
+  .letter__posters img {
+    width: 34vw;
+  }
+  .panel.is-open .panel__name {
+    font-size: 52px;
+  }
+  .panel:not(.is-open) .panel__name {
+    font-size: 27px;
+  }
+  .panel__line {
+    font-size: 22px;
+  }
+  .panel__facts {
+    font-size: 19px;
+  }
+  .ticket {
+    min-height: 62vh;
+  }
+  .ticket__rows {
+    display: grid;
+    align-content: center;
+  }
+}
+
+/* Phone upright. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .panel {
+    flex-basis: 118px;
+  }
+  .panel.is-open {
+    padding-top: 42vw;
+  }
+  .panel.is-open .panel__photo {
+    height: calc(42vw + 110px);
+  }
+  .panel.is-open::after {
+    background: linear-gradient(
+      to bottom,
+      rgb(22 20 46 / 0) 26vw,
+      rgb(22 20 46 / 0.8) calc(42vw + 40px),
+      var(--ink) calc(42vw + 108px)
+    );
+  }
+}
+
+/* Phone on its side. */
+@media (max-height: 499px) and (orientation: landscape) {
+  .poster img {
+    object-position: 50% 34%;
+  }
+  .poster__name {
+    font-size: 52px;
+  }
+  .poster__band {
+    padding-block: 10px 12px;
+  }
+  .panel.is-open .panel__photo {
+    left: 42%;
+    width: 58%;
+    height: 100%;
+  }
+  .panel.is-open::after {
+    background: linear-gradient(to right, var(--ink) 43%, rgb(22 20 46 / 0) 72%);
+  }
+  .panel.is-open .panel__line {
+    max-width: 21em;
   }
 }
 

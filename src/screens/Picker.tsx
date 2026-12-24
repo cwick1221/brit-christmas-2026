@@ -13,6 +13,8 @@ interface Props {
   /** True when choosing this one would replace another. */
   swaps?: (o: Option) => boolean;
   onLook: (o: Option) => void;
+  /** A new time for the option that is already chosen. */
+  onTime: (o: Option, time: string) => void;
   onChoose: (o: Option, time: string | null) => void;
 }
 
@@ -21,7 +23,7 @@ interface Props {
  * it in place, so there is nothing to dismiss and no second screen to come back from.
  */
 export function Picker(props: Props) {
-  const { title, options, chosen, verb, multi, swaps, onLook, onChoose } = props;
+  const { title, options, chosen, verb, multi, swaps, onLook, onTime, onChoose } = props;
   const [open, setOpen] = useState(() => {
     const i = options.findIndex((o) => chosen.includes(o.id));
     return i < 0 ? 0 : i;
@@ -101,7 +103,10 @@ export function Picker(props: Props) {
                       key={t}
                       type="button"
                       aria-pressed={t === time}
-                      onClick={() => setTimes((v) => ({ ...v, [o.id]: t }))}
+                      onClick={() => {
+                        setTimes((v) => ({ ...v, [o.id]: t }));
+                        if (isChosen && t !== time) onTime(o, t);
+                      }}
                     >
                       {t}
                     </button>
@@ -137,7 +142,7 @@ export function Picker(props: Props) {
                 )}
                 {o.link && (
                   <a className="panel__link" href={o.link} target="_blank" rel="noopener noreferrer">
-                    See the real place
+                    See real photos
                   </a>
                 )}
               </div>

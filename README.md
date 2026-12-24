@@ -15,14 +15,16 @@ Until this is done, run-throughs wait on the device that made them and go up lat
 ## Read the log
 
 Open `/log` on the site and enter the `LOG_KEY` value. Newest first, with the final answer in
-yellow, the note, everything that was looked at, and every change of mind.
+yellow exactly as it was sent, the note, everything that was looked at, and every change of mind.
 
 The same page has two switches for the device you are holding:
 
 - **Mark runs from here as practice**: for trying it yourself.
-- **Get this device ready for Brittany**: clears your picks and goes back to the unopened gift. Do
-  this last, on the iPad, in the same place Brittany will open it (Safari and the Home Screen icon keep
-  separate storage).
+- **Get this device ready for Brittany**: clears your picks in Safari and goes back to the
+  unopened gift. Do this last, on the iPad.
+
+A Home Screen icon keeps its own storage, which that button cannot reach. Do your trial runs in
+Safari. If you have opened the icon, delete it, add it again from Safari, and leave it unopened.
 
 ## Change what is on offer
 

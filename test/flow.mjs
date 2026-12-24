@@ -99,7 +99,11 @@ async function open(name, width, height, more = {}) {
 }
 const logged = async () =>
   (await command(['HVALS', 'escape:runs'])).map(JSON.parse).sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1));
-const clear = () => command(['DEL', 'escape:runs']);
+// Closing a page can still deliver its last save, so let that land first.
+const clear = async () => {
+  await new Promise((done) => setTimeout(done, 1500));
+  await command(['DEL', 'escape:runs']);
+};
 
 /* 1. Every option on every screen, both cities, all sizes. */
 const SIZES = {
@@ -162,7 +166,7 @@ await clear();
   await page.getByText('Christian’s on it').waitFor();
   await look('sent');
   const [r, ...rest] = await logged();
-  assert.equal(rest.length, 0, 'one visit, one run, even with a reload');
+  assert.equal(rest.length, 0, `one visit, one run, even with a reload: ${JSON.stringify([r, ...rest])}`);
   assert.deepEqual(r.picks.london, {
     journey: 'Take the train', hotel: 'Dorset Square Hotel', dinner: 'Hoppers', time: '20:30',
     extras: ['Liberty, then a martini', 'Portobello Road'], complete: true,

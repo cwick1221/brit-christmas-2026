@@ -8,14 +8,20 @@ in a ticket with a few suggestions near the hotel. Every run-through is logged.
 Until this is done, run-throughs wait on the device that made them and go up later by themselves.
 
 1. In a personal Supabase project, open **SQL Editor**, paste all of `supabase.sql`, and run it. It
-   adds one table and one function, both starting with `escape_`, and touches nothing else.
+   adds one table and one function, both starting with `escape_`, and touches nothing else. Use a
+   project where **Integrations**, **Data API** is already on. Switching it on can expose the other
+   tables in that project.
 2. In Vercel, open this project, then **Settings**, **Environment Variables**, and add three for
    Production:
-   - `SUPABASE_URL`: the project URL, like `https://abcdefgh.supabase.co`
-   - `SUPABASE_SECRET_KEY`: a secret key from **Settings**, **API Keys**. It starts with
-     `sb_secret_`. An older `service_role` key works too. Mark it as sensitive.
+   - `SUPABASE_URL`: the project URL, like `https://abcdefgh.supabase.co`. It is under **Connect**
+     at the top of the Supabase project.
+   - `SUPABASE_SECRET_KEY`: a secret key from the same project, in **Settings**, **API Keys**. It
+     starts with `sb_secret_`; create one there if there is none. Mark it as sensitive.
    - `LOG_KEY`: a long password you make up
-3. **Redeploy**, so they take effect.
+3. Merge to `main`, or if this version is already live, **Redeploy** it. Variables do nothing until then.
+4. Check it: open `/log`, enter the `LOG_KEY` value, turn on **Mark runs from here as practice**, go
+   through the gift once, then come back and press **Refresh**. The run should be there, without
+   "only on this device so far".
 
 The secret key opens that whole Supabase project, so it goes in Vercel and nowhere else. The browser
 never sees it. Supabase pauses free projects that go quiet, so use one that is in use.

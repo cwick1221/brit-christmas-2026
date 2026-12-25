@@ -88,6 +88,9 @@ sql("insert into public.escape_runs (id, rev, run) select 'x' || n, 1, '{}' from
 assert.deepEqual(await post(run(crypto.randomUUID(), 1)), [507, false]);
 assert.deepEqual(await post(run(a, 5)), [200, true]);
 
+process.env.SUPABASE_URL = 'http://127.0.0.1:6398/dashboard';
+assert.match((await get('test-key'))[1].error, /Check that SUPABASE_URL/, 'a wrong address is not a missing table');
+process.env.SUPABASE_URL = 'http://127.0.0.1:6398';
 process.env.SUPABASE_SECRET_KEY = 'wrong';
 assert.deepEqual(await post(run(a, 8)), [502, false], 'storage refusal: not saved');
 

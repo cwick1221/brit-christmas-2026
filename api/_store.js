@@ -15,7 +15,7 @@ async function supabase(path, init = {}) {
   const res = await fetch(`${url()}/rest/v1/${path}`, { ...init, headers, signal: AbortSignal.timeout(8000) });
   const text = await res.text();
   if (!res.ok) {
-    throw Object.assign(new Error(`supabase: ${res.status} ${text.slice(0, 300)}`), { status: res.status });
+    throw Object.assign(new Error(`supabase: ${res.status} ${text.slice(0, 300)}`), { status: res.status, body: text });
   }
   return JSON.parse(text);
 }
@@ -27,12 +27,17 @@ export const saveRun = (run) =>
 export const allRuns = async () => (await supabase('escape_runs?select=run')).map((row) => row.run);
 
 /** What to fix, in words. Only the page behind LOG_KEY shows this. */
-export const whatWentWrong = (err) => {
-  if (err.status === 404) return 'Supabase answered, but the table isn’t there. Run supabase.sql in its SQL Editor.';
-  if (err.status === 401 || err.status === 403) {
-    return 'Supabase refused the key. SUPABASE_SECRET_KEY has to be the secret key, not the publishable one.';
+export const whatWentWrong = ({ status, body = '' }) => {
+  if (/PGRST002|PGRST106/.test(body)) {
+    return 'Supabase answered, but its Data API is off or still starting. Wait a minute and refresh, then look in Integrations, Data API.';
   }
-  return 'Supabase didn’t answer. Check SUPABASE_URL, and that the project isn’t paused.';
+  if (status === 404 && /PGRST20[25]|42P01|42883/.test(body)) {
+    return 'Supabase answered, but the table isn’t there. Run supabase.sql in its SQL Editor, in the project SUPABASE_URL points to.';
+  }
+  if (status === 401 || status === 403) {
+    return 'Supabase refused the key. SUPABASE_SECRET_KEY has to be the secret key, not the publishable one, from the same project as SUPABASE_URL.';
+  }
+  return 'Supabase didn’t answer. Check that SUPABASE_URL looks like https://abcdefgh.supabase.co, and that the project isn’t paused.';
 };
 
 export const json = (status, body) =>

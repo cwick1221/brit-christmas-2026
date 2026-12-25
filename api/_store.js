@@ -9,7 +9,13 @@ const key = () => (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVI
 export const ready = () => Boolean(url() && key());
 
 async function supabase(path, init = {}) {
-  const headers = { apikey: key(), 'content-type': 'application/json' };
+  const headers = {
+    apikey: key(),
+    'content-type': 'application/json',
+    // The project may list another schema first.
+    'accept-profile': 'public',
+    'content-profile': 'public',
+  };
   // The older service_role keys are JWTs and go here too. The newer sb_secret_ keys must not.
   if (key().startsWith('eyJ')) headers.authorization = `Bearer ${key()}`;
   const res = await fetch(`${url()}/rest/v1/${path}`, { ...init, headers, signal: AbortSignal.timeout(8000) });
@@ -29,7 +35,7 @@ export const allRuns = async () => (await supabase('escape_runs?select=run')).ma
 /** What to fix, in words. Only the page behind LOG_KEY shows this. */
 export const whatWentWrong = ({ status, body = '' }) => {
   if (/PGRST002|PGRST106/.test(body)) {
-    return 'Supabase answered, but its Data API is off or still starting. Wait a minute and refresh, then look in Integrations, Data API.';
+    return 'Supabase answered, but its Data API is off, leaves out the public schema, or is still starting. Wait a minute and refresh. If it is off, use another project: switching it on can expose this one’s other tables.';
   }
   if (status === 404 && /PGRST20[25]|42P01|42883/.test(body)) {
     return 'Supabase answered, but the table isn’t there. Run supabase.sql in its SQL Editor, in the project SUPABASE_URL points to.';

@@ -33,6 +33,7 @@ export async function start(at, { empty = false } = {}) {
       end loop;
     end $$;
     alter role service_role bypassrls;
+    create schema if not exists other;
     grant usage on schema public to anon, authenticated, service_role;
     -- The older Supabase default, which hands new tables to everyone. supabase.sql has to undo it.
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -47,7 +48,7 @@ export async function start(at, { empty = false } = {}) {
     env: {
       ...process.env,
       PGRST_DB_URI: 'postgresql://',
-      PGRST_DB_SCHEMAS: 'public',
+      PGRST_DB_SCHEMAS: 'other, public',
       PGRST_DB_ANON_ROLE: 'anon',
       PGRST_JWT_SECRET: JWT_SECRET,
       PGRST_SERVER_PORT: String(inner),
@@ -66,7 +67,7 @@ export async function start(at, { empty = false } = {}) {
 
   return http
     .createServer(async (req, res) => {
-      const { apikey, authorization } = req.headers;
+      const { apikey, authorization, ...rest } = req.headers;
       const refuse = (why) => void res.writeHead(401).end(JSON.stringify({ message: why }));
       if (!req.url.startsWith('/rest/v1/')) return void res.writeHead(404).end('{}');
       const role = apikey === LEGACY ? authorization?.replace('Bearer ', '') : ROLES[apikey];
@@ -76,7 +77,12 @@ export async function start(at, { empty = false } = {}) {
       for await (const c of req) chunks.push(c);
       const out = await fetch(`http://127.0.0.1:${inner}${req.url.slice(8)}`, {
         method: req.method,
-        headers: { 'content-type': 'application/json', ...(role && { authorization: `Bearer ${role}` }) },
+        headers: {
+          'content-type': 'application/json',
+          'accept-profile': rest['accept-profile'] || '',
+          'content-profile': rest['content-profile'] || '',
+          ...(role && { authorization: `Bearer ${role}` }),
+        },
         body: chunks.length ? Buffer.concat(chunks) : undefined,
       });
       res.writeHead(out.status, { 'content-type': 'application/json' }).end(await out.text());

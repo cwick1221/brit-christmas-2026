@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v7';
 const SHELL_CACHE = `brittany-escape-${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `brittany-escape-${CACHE_VERSION}-runtime`;
 
@@ -9,6 +9,8 @@ const SHELL_ASSETS = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
+  '/art/london.svg',
+  '/art/paris.svg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -43,7 +45,7 @@ function isCacheFirstRequest(url) {
   const isMedia =
     isSameOrigin &&
     (url.pathname.startsWith('/images/') ||
-      url.pathname.startsWith('/videos/') ||
+      url.pathname.startsWith('/art/') ||
       url.pathname.startsWith('/icons/'));
 
   return isGoogleFonts || isMedia;
@@ -60,6 +62,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   const url = new URL(request.url);
+
+  // The log must always come from the server.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   // Navigation requests: network-first with offline fallback to cached /index.html
   if (request.mode === 'navigate') {
@@ -81,7 +86,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for /images/*, /videos/*, /icons/*, and Google Fonts
+  // Cache-first for /images/*, /art/*, /icons/*, and Google Fonts
   if (isCacheFirstRequest(url)) {
     event.respondWith(
       caches.match(request).then((cached) => {

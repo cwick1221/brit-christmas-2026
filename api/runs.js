@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { KEY, json, ready, redis } from './_store.js';
+import { allRuns, json, ready, whatWentWrong } from './_store.js';
 
 const digest = (s) => createHash('sha256').update(s).digest();
 
@@ -9,14 +9,13 @@ export async function GET(request) {
   if (!key) return json(503, { error: 'LOG_KEY is not set in Vercel' });
   const given = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
   if (!timingSafeEqual(digest(given), digest(key))) return json(401, { error: 'Wrong key' });
-  if (!ready()) return json(503, { error: 'No storage connected yet' });
+  if (!ready()) return json(503, { error: 'SUPABASE_URL and SUPABASE_SECRET_KEY are not set in Vercel' });
   try {
-    const values = await redis('HVALS', KEY);
-    const runs = values.map((v) => JSON.parse(v));
+    const runs = await allRuns();
     runs.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
     return json(200, { runs });
   } catch (err) {
     console.error(err);
-    return json(502, { error: 'Storage did not answer' });
+    return json(502, { error: whatWentWrong(err) });
   }
 }

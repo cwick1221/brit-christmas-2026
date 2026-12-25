@@ -1,6 +1,6 @@
-/** Checks /api/log and /api/runs against a real Redis. Needs REDIS_PORT. */
+/** Checks /api/log and /api/runs against a real Postgres and PostgREST. See supabase.mjs. */
 import assert from 'node:assert/strict';
-import { command, start } from './redis-http.mjs';
+import { clear, install, LEGACY, PUBLISHABLE, rows, SECRET, sql, start } from './supabase.mjs';
 import { POST } from '../api/log.js';
 import { GET } from '../api/runs.js';
 
@@ -30,13 +30,19 @@ console.error = () => {};
 assert.deepEqual(await post(run(a, 1)), [503, false], 'no storage: not saved');
 assert.equal((await get('x'))[0], 503, 'no LOG_KEY: closed');
 
-const server = start(6398);
-await command(['DEL', 'escape:runs']);
+await start(6398, { empty: true });
 Object.assign(process.env, {
-  KV_REST_API_URL: 'http://127.0.0.1:6398',
-  KV_REST_API_TOKEN: 'test-token',
+  SUPABASE_URL: 'http://127.0.0.1:6398/',
+  SUPABASE_SECRET_KEY: SECRET,
   LOG_KEY: 'test-key',
 });
+
+assert.deepEqual(await post(run(a, 1)), [502, false], 'no table yet: not saved');
+assert.match((await get('test-key'))[1].error, /Run supabase\.sql/);
+install();
+install(); // Running it twice is fine.
+// The API notices the new function a moment later.
+for (let i = 0; i < 100 && !(await post(run(a, 1)))[1]; i++) await new Promise((done) => setTimeout(done, 100));
 
 assert.deepEqual(await post(run(a, 3, { note: 'Noël ☃' })), [200, true]);
 assert.deepEqual(await post(run(a, 2)), [200, false], 'a late older copy is not kept');
@@ -53,10 +59,38 @@ assert.equal(status, 200);
 assert.deepEqual(runs.map((r) => [r.id, r.rev]), [[b, 5], [a, 3]], 'newest first, newest copy kept');
 assert.equal(runs[1].note, 'Noël ☃');
 
-process.env.KV_REST_API_TOKEN = 'wrong';
+// A note cut off in the middle of an emoji still saves.
+assert.deepEqual(await post(run(b, 6, { note: 'Yes \ud83d\0' })), [200, true]);
+assert.equal(rows().find((r) => r.id === b).note, 'Yes \ufffd');
+
+// Two saves at once leave the newer one, whichever lands last.
+await Promise.all([7, 9, 8].map((rev) => post(run(b, rev))));
+assert.equal(rows().find((r) => r.id === b).rev, 9);
+
+// The older kind of secret key works too.
+process.env.SUPABASE_SECRET_KEY = LEGACY;
+assert.deepEqual(await post(run(a, 4)), [200, true]);
+assert.equal((await get('test-key'))[1].runs.length, 2);
+
+// The public key can neither read nor write, and the page says what is wrong.
+process.env.SUPABASE_SECRET_KEY = PUBLISHABLE;
+assert.deepEqual(await post(run(a, 8)), [502, false]);
+assert.match((await get('test-key'))[1].error, /has to be the secret key/);
+for (const role of ['anon', 'authenticated']) {
+  for (const what of ['select * from public.escape_runs', "select public.escape_save_run('{}')"]) {
+    assert.throws(() => sql(`set role ${role}; ${what}`), /permission denied/, `${role}: ${what}`);
+  }
+}
+
+// A full log says so, and still takes changes to runs it has.
+process.env.SUPABASE_SECRET_KEY = SECRET;
+sql("insert into public.escape_runs (id, rev, run) select 'x' || n, 1, '{}' from generate_series(1, 498) n");
+assert.deepEqual(await post(run(crypto.randomUUID(), 1)), [507, false]);
+assert.deepEqual(await post(run(a, 5)), [200, true]);
+
+process.env.SUPABASE_SECRET_KEY = 'wrong';
 assert.deepEqual(await post(run(a, 8)), [502, false], 'storage refusal: not saved');
 
-await command(['DEL', 'escape:runs']);
-server.close();
+clear();
 console.log('api: all good');
 process.exit(0);

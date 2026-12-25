@@ -1,13 +1,13 @@
 /**
  * Goes through the built app the way a person would, at every size it will be opened on.
- * Needs REDIS_PORT and a build in dist/ (or DIST). Screenshots go to SHOTS when it is set.
+ * Needs what supabase.mjs needs, and a build in dist/ (or DIST). Screenshots go to SHOTS when it is set.
  */
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join } from 'node:path';
-import { command, start } from './redis-http.mjs';
+import { clear as empty, rows, SECRET, start } from './supabase.mjs';
 import { POST } from '../api/log.js';
 import { GET } from '../api/runs.js';
 
@@ -18,11 +18,11 @@ const URL_ = 'http://localhost:4300';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 Object.assign(process.env, {
-  KV_REST_API_URL: 'http://127.0.0.1:6397',
-  KV_REST_API_TOKEN: 'test-token',
+  SUPABASE_URL: 'http://127.0.0.1:6397',
+  SUPABASE_SECRET_KEY: SECRET,
   LOG_KEY: 'test-key',
 });
-start(6397);
+await start(6397);
 
 /* The same routing as Vercel: /api is code, files are files, anything else is the page. */
 const TYPES = {
@@ -112,11 +112,11 @@ async function open(name, width, height, more = {}) {
   return { context, page, tap, look, start: start_ };
 }
 const logged = async () =>
-  (await command(['HVALS', 'escape:runs'])).map(JSON.parse).sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1));
+  rows().sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1));
 // Closing a page can still deliver its last save, so let that land first.
 const clear = async () => {
   await new Promise((done) => setTimeout(done, 1500));
-  await command(['DEL', 'escape:runs']);
+  empty();
 };
 
 /* 1. Every option on every screen, both cities, all sizes. */
